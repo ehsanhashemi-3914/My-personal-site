@@ -1,41 +1,42 @@
 export interface Milestone {
-  year: string;
+  /** Shown as the date label; localised so Persian readers see the Solar Hijri month. */
+  year: { en: string; fa: string };
   title: { en: string; fa: string };
   body: { en: string; fa: string };
 }
 
-/** TODO replace with the real career timeline. */
+/** Real milestones, dated from the first commits of each project on GitHub. */
 export const journey: Milestone[] = [
   {
-    year: "2018",
-    title: { en: "First lines of code", fa: "اولین خط‌های کد" },
+    year: { en: "Jun 2026", fa: "خرداد ۱۴۰۵" },
+    title: { en: "First projects", fa: "اولین پروژه‌ها" },
     body: {
-      en: "Started with HTML and CSS, and built the first pages by hand.",
-      fa: "با HTML و CSS شروع کردم و اولین صفحه‌ها را دستی ساختم.",
+      en: "Started building for the web in earnest — first pages and small browser games, learning by shipping.",
+      fa: "ساختن برای وب را جدی شروع کردم؛ اولین صفحه‌ها و بازی‌های کوچکِ مرورگری، یادگیری با ساختن و منتشر کردن.",
     },
   },
   {
-    year: "2020",
-    title: { en: "React and TypeScript", fa: "React و TypeScript" },
+    year: { en: "Jul 2026", fa: "تیر ۱۴۰۵" },
+    title: { en: "Landing pages & shops", fa: "لندینگ‌ها و فروشگاه‌ها" },
     body: {
-      en: "Moved to component-based work and shipped real products with it.",
-      fa: "به ساخت مؤلفه‌محور رسیدم و محصولات واقعی با آن منتشر کردم.",
+      en: "Shipped a run of responsive, animation-rich sites: a restaurant landing, e-commerce storefronts and an AI product page.",
+      fa: "مجموعه‌ای از سایت‌های واکنش‌گرا و پرانیمیشن منتشر کردم: لندینگ رستوران، فروشگاه‌های آنلاین و صفحه‌ی یک محصول هوش مصنوعی.",
     },
   },
   {
-    year: "2022",
-    title: { en: "3D in the browser", fa: "سه‌بعدی در مرورگر" },
+    year: { en: "Aug 2026", fa: "مرداد ۱۴۰۵" },
+    title: { en: "3D, bilingual and AI tools", fa: "سه‌بعدی، دوزبانه و ابزارهای AI" },
     body: {
-      en: "Added WebGL, Three.js and GSAP for products that need more than flat pages.",
-      fa: "WebGL، Three.js و GSAP را برای محصولاتی که به بیش از صفحه‌ی تخت نیاز دارند یاد گرفتم.",
+      en: "Built this 3D bilingual portfolio, a bilingual café site, and an AI tool that turns rough notes into narrated YouTube scripts.",
+      fa: "همین پورتفولیوی سه‌بعدی و دوزبانه، سایت دوزبانه‌ی کافه و ابزاری با هوش مصنوعی ساختم که یادداشت خام را به روایت صوتی یوتیوب تبدیل می‌کند.",
     },
   },
   {
-    year: "2024",
-    title: { en: "Full products, end to end", fa: "محصول کامل، از ابتدا تا انتها" },
+    year: { en: "Sep 2026", fa: "مهر ۱۴۰۵" },
+    title: { en: "Full products: real-time & admin", fa: "محصولِ کامل: لحظه‌ای و پنل مدیریت" },
     body: {
-      en: "Design, interface, server and database, delivered by one person.",
-      fa: "طراحی، رابط کاربری، سرور و پایگاه‌داده را یک نفر تحویل می‌دهد.",
+      en: "Designed two product concepts for Hills Project: a real-time community messenger and a member-matching platform with a full admin panel.",
+      fa: "برای پروژه هیلز دو محصول طراحی کردم: یک پیام‌رسانِ لحظه‌ای برای کامیونیتی و یک پلتفرم مچینگ اعضا با پنل مدیریت کامل.",
     },
   },
 ];

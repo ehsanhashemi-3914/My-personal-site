@@ -48,7 +48,9 @@ export function Works() {
 
               <div className="px-[clamp(0.75rem,1.6vw,1.5rem)] pt-6">
                 <h3>{pick(w.title, locale)}</h3>
-                <p className="mt-1.5 text-base text-slate">{pick(w.summary, locale)}</p>
+                {pick(w.summary, locale).trim() && (
+                  <p className="mt-1.5 text-base text-slate">{pick(w.summary, locale)}</p>
+                )}
                 <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4">
                   <p className="font-semibold">{pick(w.price, locale)}</p>
                   <button

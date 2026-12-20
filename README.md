@@ -38,7 +38,7 @@ app/admin/             the local editor
 app/api/               contact form; the editor's save and upload
 app/globals.css        design tokens: colours, type scale, shadows
 components/showroom/   the 3D scene and the detail dialog
-components/sections/   hero, works, about, skills, contact (journey is off the page)
+components/sections/   hero, works, about, skills, journey, contact
 content/               profile, works, skills, journey, socials
 lib/i18n/              interface copy in both languages
 ```

@@ -38,7 +38,7 @@ const en = {
   about: {
     title: "One developer for the whole job",
     body: "I work on both sides of a website: how it looks and how it runs. You explain the project once, to the person who will design it, build it and put it online.",
-    body2: "I care most about what your visitors notice: pages that open quickly, read clearly and work the same on a phone as on a desktop.",
+    body2: "I work with AI coding agents, so an idea becomes a live product you can click through quickly: landing pages, admin panels and real-time apps.",
   },
   skills: {
     title: "What a site is built from",
@@ -106,7 +106,7 @@ const fa: typeof en = {
   about: {
     title: "یک توسعه‌دهنده برای کل کار",
     body: "روی هر دو سمت سایت کار می‌کنم: ظاهرش و آنچه پشت آن اجرا می‌شود. پروژه را یک بار توضیح می‌دهید، به همان کسی که آن را طراحی می‌کند، می‌سازد و آنلاین می‌کند.",
-    body2: "بیشترین توجهم به چیزی است که بازدیدکننده حس می‌کند: صفحه‌ای که سریع باز شود، خوانا باشد و روی موبایل به‌خوبی دسکتاپ کار کند.",
+    body2: "با دستیارهای کدنویسی هوش مصنوعی کار می‌کنم تا ایده سریع به محصولی آنلاین و قابل‌کلیک برسد: صفحه‌ی فرود، پنل مدیریت و اپلیکیشن‌های لحظه‌ای.",
   },
   skills: {
     title: "سایت از چه ساخته می‌شود",

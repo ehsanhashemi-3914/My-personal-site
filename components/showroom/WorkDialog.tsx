@@ -56,7 +56,7 @@ export function WorkDialog() {
 
           <div className="grid gap-8 px-5 py-8 sm:px-8 md:grid-cols-[1fr_17rem] md:gap-12">
             <div>
-              <p className="max-w-[38rem] whitespace-pre-line">{pick(work.description, locale)}</p>
+              <p className="max-w-[38rem] whitespace-pre-line">{pick(work.description, locale).trim() || pick(work.summary, locale)}</p>
               {work.tags.length > 0 && (
                 <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-1 text-base text-slate">
                   {work.tags.map((t) => (

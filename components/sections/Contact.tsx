@@ -111,7 +111,15 @@ export function Contact() {
           </ul>
 
           {profile.resumeUrl && (
-            <a href={profile.resumeUrl} download className="btn btn-plain mt-8">
+            <a
+              href={pick(profile.resumeUrl, locale)}
+              download={
+                locale === "fa"
+                  ? "رزومه-سید-احسان-هاشمی.pdf"
+                  : "Seyed-Ehsan-Hashemi-Resume.pdf"
+              }
+              className="btn btn-plain mt-8"
+            >
               {d.contact.resume}
             </a>
           )}
