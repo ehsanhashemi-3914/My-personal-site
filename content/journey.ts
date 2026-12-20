@@ -10,32 +10,32 @@ export const journey: Milestone[] = [
     year: "2018",
     title: { en: "First lines of code", fa: "اولین خط‌های کد" },
     body: {
-      en: "Fell down the rabbit hole of the web — HTML, CSS and the moment a page first moved on its own.",
-      fa: "در سوراخِ خرگوشِ وب افتادم — HTML، CSS و لحظه‌ای که برای اولین‌بار یک صفحه خودش حرکت کرد.",
+      en: "Started with HTML and CSS, and built the first pages by hand.",
+      fa: "با HTML و CSS شروع کردم و اولین صفحه‌ها را دستی ساختم.",
     },
   },
   {
     year: "2020",
-    title: { en: "Into the framework era", fa: "ورود به عصرِ فریم‌ورک‌ها" },
+    title: { en: "React and TypeScript", fa: "React و TypeScript" },
     body: {
-      en: "Went all-in on React and TypeScript, shipping real products and learning to think in components and state.",
-      fa: "تمام‌قد وارد React و TypeScript شدم؛ محصولات واقعی منتشر کردم و یاد گرفتم مؤلفه‌ای و state-محور فکر کنم.",
+      en: "Moved to component-based work and shipped real products with it.",
+      fa: "به ساخت مؤلفه‌محور رسیدم و محصولات واقعی با آن منتشر کردم.",
     },
   },
   {
     year: "2022",
-    title: { en: "The pull of 3D", fa: "کششِ سه‌بعدی" },
+    title: { en: "3D in the browser", fa: "سه‌بعدی در مرورگر" },
     body: {
-      en: "Discovered WebGL, Three.js and GSAP — and started treating the browser as a real-time cinematic canvas.",
-      fa: "WebGL، Three.js و GSAP را کشف کردم و مرورگر را مثل یک بومِ سینماییِ بلادرنگ دیدم.",
+      en: "Added WebGL, Three.js and GSAP for products that need more than flat pages.",
+      fa: "WebGL، Three.js و GSAP را برای محصولاتی که به بیش از صفحه‌ی تخت نیاز دارند یاد گرفتم.",
     },
   },
   {
     year: "2024",
-    title: { en: "Experience-led engineering", fa: "مهندسیِ تجربه‌محور" },
+    title: { en: "Full products, end to end", fa: "محصول کامل، از ابتدا تا انتها" },
     body: {
-      en: "Now I build immersive, performant sites end to end — where motion, 3D and architecture serve one story.",
-      fa: "حالا سایت‌های غوطه‌ور و پرفورمنس را سرتاسر می‌سازم؛ جایی که موشن، سه‌بعدی و معماری در خدمتِ یک روایت‌اند.",
+      en: "Design, interface, server and database, delivered by one person.",
+      fa: "طراحی، رابط کاربری، سرور و پایگاه‌داده را یک نفر تحویل می‌دهد.",
     },
   },
 ];

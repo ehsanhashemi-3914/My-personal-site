@@ -1,36 +1,38 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Serif, Newsreader, Vazirmatn } from "next/font/google";
+import { Archivo, Noto_Kufi_Arabic, Vazirmatn } from "next/font/google";
 import "./globals.css";
-import { Providers } from "./providers";
-import { Footer } from "@/components/layout/Footer";
 import { profile } from "@/content/profile";
 import { socials } from "@/content/socials";
 import { siteUrl } from "@/lib/site";
 
-/**
- * Anthropic Serif itself is a proprietary, unlicensed-for-public-use family.
- * These two carry the same warm, high-contrast editorial serif character:
- * Instrument Serif for cinematic display sizes, Newsreader for running text.
- */
-const display = Instrument_Serif({
+/** Latin, headings and text: one family, set wider for headings (wdth axis). */
+const latin = Archivo({
   subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-display-latin",
+  axes: ["wdth"],
+  variable: "--font-latin",
   display: "swap",
 });
 
-const body = Newsreader({
-  subsets: ["latin"],
-  variable: "--font-body-latin",
+/** Persian headings: an upright, architectural Kufi. */
+const persianDisplay = Noto_Kufi_Arabic({
+  subsets: ["arabic"],
+  variable: "--font-fa-display",
   display: "swap",
 });
 
-const persian = Vazirmatn({
+/** Persian running text: drawn for reading at small sizes. */
+const persianText = Vazirmatn({
   subsets: ["arabic", "latin"],
-  variable: "--font-fa-family",
+  variable: "--font-fa-text",
   display: "swap",
 });
+
+/**
+ * The server always renders English. If the visitor chose Persian last time,
+ * hide the page until React has swapped the language, so English never flashes.
+ * globals.css reveals it after 1.5s regardless, in case scripts fail.
+ */
+const localeBoot = `try{if(localStorage.getItem("site-locale")==="fa"&&location.pathname==="/"){var h=document.documentElement;h.lang="fa";h.dir="rtl";h.setAttribute("data-locale","fa");h.setAttribute("data-pending","")}}catch(e){}`;
 
 const title = `${profile.name.en} — ${profile.role.en}`;
 const description =
@@ -81,8 +83,8 @@ const personJsonLd = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#05060b",
-  colorScheme: "dark",
+  themeColor: "#dde2e1",
+  colorScheme: "light",
 };
 
 export default function RootLayout({
@@ -93,19 +95,17 @@ export default function RootLayout({
       lang="en"
       dir="ltr"
       data-locale="en"
-      className={`${display.variable} ${body.variable} ${persian.variable}`}
+      className={`${latin.variable} ${persianDisplay.variable} ${persianText.variable}`}
       suppressHydrationWarning
     >
-      <body className="grain antialiased">
+      <body>
+        <script dangerouslySetInnerHTML={{ __html: localeBoot }} />
         <script
           type="application/ld+json"
           // Serialised from our own constant — no user input reaches this.
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
         />
-        <Providers>
-          <main>{children}</main>
-          <Footer />
-        </Providers>
+        {children}
       </body>
     </html>
   );

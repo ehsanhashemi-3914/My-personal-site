@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useDict } from "@/lib/i18n/useDict";
-import { SectionShell } from "./SectionShell";
-import { Reveal } from "@/components/ui/Reveal";
-import { GlassPanel } from "@/components/ui/GlassPanel";
+import { useDict, pick } from "@/lib/i18n/useDict";
+import { useStore } from "@/lib/store";
+import { SocialIcon } from "@/components/ui/SocialIcon";
+import { socials } from "@/content/socials";
 import { profile } from "@/content/profile";
 
 const schema = z.object({
@@ -21,18 +21,28 @@ type FormValues = z.infer<typeof schema>;
 
 type Status = "idle" | "sent" | "error" | "unconfigured" | "rate_limited";
 
-const fieldCls =
-  "w-full border-b border-[var(--color-line)] bg-transparent py-3 text-[var(--color-hi)] outline-none transition-colors duration-300 placeholder:text-[var(--color-lo)] focus:border-[var(--color-mint)]";
-
 export function Contact() {
-  const { d } = useDict();
+  const { d, locale } = useDict();
+  const inquiry = useStore((s) => s.inquiry);
   const [status, setStatus] = useState<Status>("idle");
   const {
     register,
     handleSubmit,
     reset,
+    setValue,
+    setFocus,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({ resolver: zodResolver(schema) });
+
+  // Arriving from "Request a similar site": start the message for them.
+  useEffect(() => {
+    if (!inquiry) return;
+    setValue("message", d.contact.inquiry(pick(inquiry.title, locale).trim()));
+    setStatus("idle");
+    setFocus("name");
+    // Only when a sample is chosen; switching language must not erase a draft.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inquiry]);
 
   const onSubmit = async (values: FormValues) => {
     setStatus("idle");
@@ -61,161 +71,111 @@ export function Contact() {
     }
   };
 
+  const bad = (id: "name" | "email" | "message") => ({
+    "aria-invalid": !!errors[id],
+    "aria-describedby": errors[id] ? `${id}-error` : undefined,
+  });
+  const errorText = (id: "name" | "email" | "message") =>
+    errors[id] && (
+      <p id={`${id}-error`} className="mt-1.5 text-base text-danger">
+        {d.contact.errors[id]}
+      </p>
+    );
+
   return (
-    <SectionShell
-      id="contact"
-      index="06"
-      eyebrow={d.contact.eyebrow}
-      title={d.contact.title}
-      lead={d.contact.lead}
-    >
-      <div className="mt-14 grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
-        <Reveal>
-          <GlassPanel className="p-8">
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-7" noValidate>
-              <div>
-                <label htmlFor="name" className="eyebrow">
-                  {d.contact.name}
-                </label>
-                <input
-                  id="name"
-                  autoComplete="name"
-                  className={fieldCls}
-                  aria-invalid={!!errors.name}
-                  {...register("name")}
-                />
-                {errors.name && (
-                  <p className="mt-2 text-xs text-[var(--color-rose)]">
-                    {d.contact.name} — min. 2
-                  </p>
-                )}
-              </div>
+    <section id="contact" className="section bg-deep text-[#dbe6e5]">
+      <div className="wrap grid gap-14 lg:grid-cols-[1fr_minmax(0,34rem)] lg:gap-24">
+        <div className="on-deep">
+          <h2 className="text-white">{d.contact.title}</h2>
+          <p className="mt-4 max-w-md text-lg text-[#b9cac9]">{d.contact.lead}</p>
 
-              <div>
-                <label htmlFor="email" className="eyebrow">
-                  {d.contact.email}
-                </label>
-                <input
-                  id="email"
-                  type="email"
-                  dir="ltr"
-                  autoComplete="email"
-                  className={fieldCls}
-                  aria-invalid={!!errors.email}
-                  {...register("email")}
-                />
-                {errors.email && (
-                  <p className="mt-2 text-xs text-[var(--color-rose)]">
-                    {d.contact.email} — invalid
-                  </p>
-                )}
-              </div>
-
-              <div>
-                <label htmlFor="message" className="eyebrow">
-                  {d.contact.message}
-                </label>
-                <textarea
-                  id="message"
-                  rows={4}
-                  className={`${fieldCls} resize-none`}
-                  aria-invalid={!!errors.message}
-                  {...register("message")}
-                />
-                {errors.message && (
-                  <p className="mt-2 text-xs text-[var(--color-rose)]">
-                    {d.contact.message} — min. 10
-                  </p>
-                )}
-              </div>
-
-              {/* Honeypot — off-screen, skipped by keyboard and screen readers. */}
-              <input
-                {...register("company")}
-                type="text"
-                tabIndex={-1}
-                autoComplete="off"
-                aria-hidden
-                className="pointer-events-none absolute -left-[9999px] h-0 w-0 opacity-0"
-              />
-
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                data-cursor="hover"
-                className="group relative w-full overflow-hidden rounded-full border border-[var(--color-mint)]/40 py-3.5 text-sm text-[var(--color-hi)] transition-colors duration-500 hover:bg-[var(--color-mint)]/10 disabled:opacity-50"
-              >
-                {isSubmitting ? d.contact.sending : d.contact.send}
-              </button>
-
-              <p aria-live="polite" className="min-h-5 text-sm">
-                {status === "sent" && (
-                  <span className="text-[var(--color-mint)]">✓ {d.contact.sent}</span>
-                )}
-                {status === "error" && (
-                  <span className="text-[var(--color-rose)]">{d.contact.failed}</span>
-                )}
-                {status === "rate_limited" && (
-                  <span className="text-[var(--color-rose)]">{d.contact.tooMany}</span>
-                )}
-                {status === "unconfigured" && (
-                  <span className="text-[var(--color-rose)]">
-                    {d.contact.unconfigured}{" "}
-                    <a
-                      href={`mailto:${profile.email}`}
-                      dir="ltr"
-                      className="underline underline-offset-4"
-                    >
-                      {profile.email}
-                    </a>
-                  </span>
-                )}
-              </p>
-            </form>
-          </GlassPanel>
-        </Reveal>
-
-        <Reveal delay={0.08}>
-          <GlassPanel className="flex h-full flex-col justify-between gap-8 p-8">
-            <div className="space-y-7">
-              <div>
-                <p className="eyebrow">{d.contact.emailLabel}</p>
+          <ul className="mt-10 max-w-md">
+            {socials.map((s) => (
+              <li key={s.id}>
                 <a
-                  href={`mailto:${profile.email}`}
-                  dir="ltr"
-                  data-cursor="hover"
-                  className="mt-2 block w-fit font-[family-name:var(--font-display)] text-xl text-[var(--color-hi)] underline-offset-4 hover:underline"
+                  href={s.url}
+                  target={s.url.startsWith("http") ? "_blank" : undefined}
+                  rel="noopener noreferrer"
+                  className="group flex min-h-14 items-center gap-4 border-t border-white/15 py-2"
                 >
+                  <span className="text-xl text-firoozeh-pale">
+                    <SocialIcon id={s.id} />
+                  </span>
+                  <span className="sr-only">{s.label}</span>
+                  <bdi dir="ltr" className="break-all underline-offset-4 group-hover:underline">
+                    {s.handle}
+                  </bdi>
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          {profile.resumeUrl && (
+            <a href={profile.resumeUrl} download className="btn btn-plain mt-8">
+              {d.contact.resume}
+            </a>
+          )}
+        </div>
+
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          noValidate
+          className="stone space-y-5 p-6 text-graphite sm:p-9"
+        >
+          <div>
+            <label htmlFor="name" className="mb-1.5 block font-semibold">{d.contact.name}</label>
+            <input id="name" autoComplete="name" className="field" {...bad("name")} {...register("name")} />
+            {errorText("name")}
+          </div>
+          <div>
+            <label htmlFor="email" className="mb-1.5 block font-semibold">{d.contact.email}</label>
+            <input
+              id="email"
+              type="email"
+              dir="ltr"
+              autoComplete="email"
+              className="field"
+              {...bad("email")}
+              {...register("email")}
+            />
+            {errorText("email")}
+          </div>
+          <div>
+            <label htmlFor="message" className="mb-1.5 block font-semibold">{d.contact.message}</label>
+            <textarea
+              id="message"
+              rows={6}
+              className="field resize-y"
+              {...bad("message")}
+              {...register("message")}
+            />
+            {errorText("message")}
+          </div>
+
+          {/* Honeypot — invisible, skipped by keyboard and screen readers. */}
+          <div className="sr-only" aria-hidden>
+            <input {...register("company")} type="text" tabIndex={-1} autoComplete="off" />
+          </div>
+
+          <button type="submit" disabled={isSubmitting} className="btn btn-primary w-full">
+            {isSubmitting ? d.contact.sending : d.contact.send}
+          </button>
+
+          <p aria-live="polite" className="min-h-7 font-semibold">
+            {status === "sent" && <span className="text-firoozeh">{d.contact.sent}</span>}
+            {status === "error" && <span className="text-danger">{d.contact.failed}</span>}
+            {status === "rate_limited" && <span className="text-danger">{d.contact.tooMany}</span>}
+            {status === "unconfigured" && (
+              <span className="text-danger">
+                {d.contact.unconfigured}{" "}
+                <a href={`mailto:${profile.email}`} dir="ltr" className="text-link">
                   {profile.email}
                 </a>
-              </div>
-
-              <div>
-                <p className="eyebrow">{d.contact.phoneLabel}</p>
-                <a
-                  href={`tel:${profile.phone.tel}`}
-                  dir="ltr"
-                  data-cursor="hover"
-                  className="mt-2 block w-fit font-[family-name:var(--font-display)] text-xl tabular-nums text-[var(--color-hi)] underline-offset-4 hover:underline"
-                >
-                  {profile.phone.display}
-                </a>
-              </div>
-            </div>
-
-            {profile.resumeUrl && (
-              <a
-                href={profile.resumeUrl}
-                download
-                data-cursor="hover"
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-[var(--color-line-strong)] py-3.5 text-sm text-[var(--color-hi)] transition-colors duration-500 hover:border-[var(--color-mint)]/50 hover:bg-white/5"
-              >
-                ↓ {d.contact.resume}
-              </a>
+              </span>
             )}
-          </GlassPanel>
-        </Reveal>
+          </p>
+        </form>
       </div>
-    </SectionShell>
+    </section>
   );
 }

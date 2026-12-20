@@ -1,237 +1,384 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------ *
- *  DESIGN TOKENS — "THE THREAD"
- *  Dark · Cinematic · Futuristic · Premium
+ *  DESIGN TOKENS — "THE SHOWROOM"
+ *
+ *  The site is lit like a sample room: pale stone walls, daylight from the
+ *  top left, work samples standing as physical slabs. Every shadow below
+ *  falls to the bottom right, because there is only one light.
+ *  The accent is firoozeh, the turquoise mined in Neyshabur, near Mashhad.
  * ------------------------------------------------------------------ */
 @theme {
-  /* — Surfaces — */
-  --color-ink: #05060b; /* deepest page background */
-  --color-abyss: #070810; /* secondary background */
-  --color-surface: #0b0d16; /* panel background */
-  --color-surface-2: #10121f; /* raised panel */
+  --color-wall: #dde2e1;
+  --color-wall-lit: #eef1f0;
+  --color-wall-shade: #c5cdcc;
+  --color-ledge: #a9b4b3;
 
-  /* — Accents (the "ignition" palette) — */
-  --color-mint: #6ee7d8; /* primary luminous accent */
-  --color-cyan: #57e0ff; /* cool highlight */
-  --color-violet: #8b7cf6; /* fog / depth */
-  --color-amber: #f5b981; /* warm ignition accent */
-  --color-rose: #ff8fa3; /* rare warm pop */
+  --color-graphite: #172124;
+  --color-slate: #465457;
 
-  /* — Text — */
-  --color-hi: #edeff7; /* high-emphasis text */
-  --color-mid: #b6bccf; /* body text */
-  --color-lo: #7b8199; /* muted / captions */
+  --color-firoozeh: #0b6268;
+  --color-firoozeh-deep: #084a4f;
+  --color-firoozeh-pale: #9cc7c6;
+  --color-deep: #0e2b30;
 
-  /* — Lines — */
-  --color-line: #ffffff14;
-  --color-line-strong: #ffffff26;
+  --color-danger: #a3261d;
+  --color-danger-pale: #ffb9b0;
 
-  /* — Typography — */
-  --font-display: var(--font-display-latin);
-  --font-body: var(--font-body-latin);
-  --font-fa: var(--font-fa-family);
+  --font-display: var(--display);
+  --font-text: var(--text);
 
-  /* — Radius — */
-  --radius-xs: 6px;
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
-  --radius-xl: 32px;
-
-  /* — Easing — */
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out-cubic: cubic-bezier(0.65, 0, 0.35, 1);
-
-  /* — Fluid type scale — */
-  --text-display: clamp(3rem, 9vw, 9rem);
-  --text-h1: clamp(2.25rem, 6vw, 5rem);
-  --text-h2: clamp(1.75rem, 4vw, 3.25rem);
-  --text-lead: clamp(1.05rem, 1.6vw, 1.5rem);
+  /* Tailwind's defaults are too tight for Persian ascenders and dots. */
+  --text-base--line-height: 1.75;
+  --text-lg--line-height: 1.75;
 }
 
-/* Persian locale swaps every typeface to Vazirmatn */
-:root[data-locale="fa"] {
-  --font-display: var(--font-fa-family);
-  --font-body: var(--font-fa-family);
+:root {
+  --display: var(--font-latin), system-ui, sans-serif;
+  --text: var(--font-latin), system-ui, sans-serif;
+
+  --h1: clamp(2.3rem, 1.4rem + 2.2vw, 3.5rem);
+  --h2: clamp(1.8rem, 1.3rem + 1.7vw, 2.9rem);
+  --h3: 1.2rem;
+
+  /* contact shadow, then the softer one the light throws across the wall */
+  --cast-sm: 1px 2px 2px rgb(23 33 36 / 0.22), 5px 8px 14px rgb(23 33 36 / 0.16);
+  --cast: 2px 3px 3px rgb(23 33 36 / 0.3), 8px 12px 18px rgb(23 33 36 / 0.2),
+    24px 30px 52px rgb(23 33 36 / 0.2);
+  --lit-edge: inset 1px 1px 0 rgb(255 255 255 / 0.55);
+}
+
+[data-locale="fa"] {
+  --display: var(--font-fa-display), var(--font-latin), system-ui, sans-serif;
+  --text: var(--font-fa-text), system-ui, sans-serif;
+
+  /* Kufi is drawn larger on its line than Archivo, so it needs less size. */
+  --h1: clamp(1.85rem, 1.2rem + 1.9vw, 3rem);
+  --h2: clamp(1.55rem, 1.2rem + 1.3vw, 2.35rem);
+  --h3: 1.1rem;
 }
 
 /* ------------------------------------------------------------------ *
  *  BASE
  * ------------------------------------------------------------------ */
-* {
-  border-color: var(--color-line);
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    scroll-padding-top: 3.9rem;
+    background: var(--color-wall);
+  }
+  html:has(dialog[open]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+  html[data-pending] body {
+    animation: reveal 0s 1.5s both;
+  }
+
+  body {
+    color: var(--color-graphite);
+    font-family: var(--text);
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  [data-locale="fa"],
+  [data-locale="fa"] body {
+    font-family: var(--text);
+    line-height: 1.9;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--display);
+    font-weight: 650;
+    font-stretch: 112%;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  [data-locale="fa"] :is(h1, h2, h3) {
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1.55;
+  }
+  h1 {
+    font-size: var(--h1);
+  }
+  h2 {
+    font-size: var(--h2);
+  }
+  h3 {
+    font-size: var(--h3);
+    line-height: 1.35;
+  }
+  p {
+    text-wrap: pretty;
+  }
+
+  button,
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-firoozeh);
+    outline-offset: 3px;
+  }
+  .on-deep :focus-visible {
+    outline-color: var(--color-firoozeh-pale);
+  }
+  ::selection {
+    background: var(--color-firoozeh);
+    color: #fff;
+  }
 }
 
-html {
-  -webkit-text-size-adjust: 100%;
-  scrollbar-width: none;
-}
-html::-webkit-scrollbar {
-  display: none;
-}
-
-body {
-  background-color: var(--color-ink);
-  color: var(--color-mid);
-  font-family: var(--font-body);
-  font-feature-settings: "ss01", "cv01";
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-  overflow-x: hidden;
-}
-
-::selection {
-  background: color-mix(in srgb, var(--color-mint) 30%, transparent);
-  color: var(--color-hi);
-}
-
-h1, h2, h3, h4 {
-  font-family: var(--font-display);
-  color: var(--color-hi);
-  font-weight: 400; /* Instrument Serif ships a single weight */
-  letter-spacing: -0.015em;
-  line-height: 1;
-}
-
-/* Persian headings need the variable weight to carry the same presence */
-:root[data-locale="fa"] h1,
-:root[data-locale="fa"] h2,
-:root[data-locale="fa"] h3,
-:root[data-locale="fa"] h4 {
-  font-weight: 600;
-  line-height: 1.35;
-  letter-spacing: 0;
-}
-
-/* Fine-pointer devices hide the native cursor in favour of the custom one */
-@media (hover: hover) and (pointer: fine) {
-  html.has-custom-cursor,
-  html.has-custom-cursor * {
-    cursor: none !important;
+@keyframes reveal {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
   }
 }
 
 /* ------------------------------------------------------------------ *
- *  LENIS SMOOTH SCROLL
+ *  COMPONENTS
  * ------------------------------------------------------------------ */
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
-}
-.lenis.lenis-stopped {
-  overflow: hidden;
-}
-.lenis.lenis-smooth iframe {
-  pointer-events: none;
-}
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 84rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4.5vw, 4rem);
+  }
+  .section {
+    padding-block: clamp(4.5rem, 9vw, 8rem);
+  }
+  .lead {
+    max-width: 38rem;
+    color: var(--color-slate);
+    font-size: 1.125rem;
+  }
 
-/* ------------------------------------------------------------------ *
- *  UTILITIES
- * ------------------------------------------------------------------ */
-@layer utilities {
-  .glass {
+  /* — Buttons: a glazed key you press into the surface — */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    padding: 0.55rem 1.5rem;
+    border-radius: 6px;
+    font-weight: 600;
+    line-height: 1.5;
+    text-align: center;
+    transition:
+      transform 120ms ease-out,
+      box-shadow 120ms ease-out,
+      background-color 160ms;
+  }
+  .btn-primary {
+    color: #fff;
+    background: linear-gradient(170deg, #10757b, var(--color-firoozeh) 55%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.28),
+      0 3px 0 var(--color-firoozeh-deep),
+      3px 8px 14px rgb(23 33 36 / 0.28);
+  }
+  .btn-primary:hover {
+    background: linear-gradient(170deg, #12828a, #0c6c73 55%);
+  }
+  .btn-plain {
+    color: var(--color-graphite);
+    background: linear-gradient(170deg, #fff, var(--color-wall-lit) 60%);
+    box-shadow:
+      inset 0 1px 0 #fff,
+      0 3px 0 #b3bdbc,
+      3px 8px 14px rgb(23 33 36 / 0.18);
+  }
+  .btn-plain:hover {
+    background: #fff;
+  }
+  .btn:active {
+    transform: translateY(3px);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.2),
+      1px 1px 3px rgb(23 33 36 / 0.3);
+  }
+  .btn:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
+  /* Figures use the text face: Kufi draws the Persian zero as a tiny dot. */
+  .figure {
+    font-family: var(--text);
+    font-weight: 700;
+    font-stretch: 112%;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+
+  .text-link {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.35em;
+  }
+  .text-link:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  /* — Hero: a lit cyclorama, floor and wall in one sweep — */
+  .stage {
+    background:
+      radial-gradient(90% 80% at 22% 8%, #f6f8f7 0%, transparent 62%),
+      linear-gradient(180deg, #e4e8e7 0%, #dbe0df 58%, #cdd4d3 100%);
+  }
+
+  /* — Shelves: samples standing on a stone ledge — */
+  .shelf {
+    display: grid;
+    grid-template-columns: repeat(var(--per-row, 1), minmax(0, 1fr));
+    row-gap: clamp(3rem, 5vw, 4.5rem);
+  }
+  @media (min-width: 640px) {
+    .shelf {
+      --per-row: 2;
+    }
+  }
+  @media (min-width: 1080px) {
+    .shelf {
+      --per-row: 3;
+    }
+  }
+  .shelf-item {
+    position: relative;
+  }
+  .shelf-stand {
+    display: block;
+    width: 100%;
+    padding-inline: clamp(0.75rem, 1.6vw, 1.5rem);
+  }
+  .slab {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: 5px 5px 2px 2px;
+    background: var(--color-graphite);
+    box-shadow: var(--cast);
+    transition: transform 260ms cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  .slab::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow:
+      inset 1px 1px 0 rgb(255 255 255 / 0.4),
+      inset -1px -2px 0 rgb(0 0 0 / 0.35);
+    background: linear-gradient(128deg, rgb(255 255 255 / 0.13), transparent 34%);
+  }
+  .shelf-stand:hover .slab,
+  .shelf-stand:focus-visible .slab {
+    transform: translateY(-10px);
+  }
+  .ledge {
+    position: relative;
+    z-index: 1;
+    height: 1.35rem;
+    margin-top: -0.3rem;
+    /* top face catches the light, front face falls into shade */
     background: linear-gradient(
       180deg,
-      color-mix(in srgb, var(--color-surface) 78%, transparent),
-      color-mix(in srgb, var(--color-abyss) 72%, transparent)
+      #f3f6f5 0,
+      #e6ebea 0.6rem,
+      #b9c3c2 0.62rem,
+      #a5b0af 100%
     );
-    backdrop-filter: blur(18px) saturate(140%);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
-    border: 1px solid var(--color-line);
-    box-shadow:
-      inset 0 1px 0 0 #ffffff14,
-      0 30px 80px -40px #000000cc;
+    box-shadow: 0 22px 26px -14px rgb(23 33 36 / 0.36);
   }
 
-  .text-gradient {
-    background: linear-gradient(
-      100deg,
-      var(--color-hi) 0%,
-      var(--color-mint) 55%,
-      var(--color-cyan) 100%
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+  /* — A block of pale stone, used for the portrait mount and the form — */
+  .stone {
+    background: linear-gradient(165deg, #fafbfb, var(--color-wall-lit) 70%);
+    border-radius: 8px;
+    box-shadow: var(--lit-edge), var(--cast);
   }
 
-  .glow-mint {
-    box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--color-mint) 40%, transparent),
-      0 0 40px -6px color-mix(in srgb, var(--color-mint) 55%, transparent);
-  }
-
-  /* thin uppercase eyebrow label */
-  .eyebrow {
-    font-family: var(--font-body);
-    font-size: 0.72rem;
-    letter-spacing: 0.34em;
-    text-transform: uppercase;
-    color: var(--color-lo);
-  }
-  :root[data-locale="fa"] .eyebrow {
-    letter-spacing: 0.12em;
-  }
-
-  .container-x {
+  /* — Fields are cut into the block, so the light reverses — */
+  .field {
     width: 100%;
-    max-width: 1360px;
-    margin-inline: auto;
-    padding-inline: clamp(1.25rem, 5vw, 5rem);
+    padding: 0.7rem 0.9rem;
+    border: 1px solid #8b9998;
+    border-radius: 5px;
+    color: var(--color-graphite);
+    background: #e3e8e7;
+    box-shadow: inset 2px 3px 5px rgb(23 33 36 / 0.16);
+    transition:
+      border-color 140ms,
+      background-color 140ms;
+  }
+  .field:focus {
+    outline: 3px solid rgb(11 98 104 / 0.3);
+    outline-offset: 0;
+    border-color: var(--color-firoozeh);
+    background: #f4f7f6;
+  }
+  .field[aria-invalid="true"] {
+    border-color: var(--color-danger);
   }
 
-  /* film-grain overlay */
-  .grain::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 60;
-    pointer-events: none;
-    opacity: 0.05;
-    mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* — Skill layers: the drawn stack — */
+  .layer {
+    transition: transform 320ms cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  .layer[data-raised="true"] {
+    transform: translateY(-16px);
+  }
+
+  /* — Detail dialog — */
+  .work-dialog {
+    width: min(54rem, calc(100vw - 2rem));
+    max-height: min(92dvh, 56rem);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    color: var(--color-graphite);
+    background: linear-gradient(165deg, #fafbfb, var(--color-wall-lit) 70%);
+    border-radius: 8px;
+    box-shadow: 0 40px 90px rgb(8 18 20 / 0.5);
+  }
+  .work-dialog::backdrop {
+    background: rgb(14 30 34 / 0.72);
+  }
+  .work-dialog[open] {
+    animation: lift 260ms cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  @keyframes lift {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
   }
 }
 
-/* ------------------------------------------------------------------ *
- *  KEYFRAMES
- * ------------------------------------------------------------------ */
-@keyframes floaty {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
-}
-@keyframes pulse-soft {
-  0%, 100% { opacity: 0.55; }
-  50% { opacity: 1; }
-}
-@keyframes drift {
-  0% { transform: translate3d(0, 0, 0) scale(1); }
-  50% { transform: translate3d(3%, -2%, 0) scale(1.06); }
-  100% { transform: translate3d(0, 0, 0) scale(1); }
-}
-@keyframes scroll-hint {
-  0% { transform: translateY(0); opacity: 0; }
-  40% { opacity: 1; }
-  100% { transform: translateY(14px); opacity: 0; }
+.admin {
+  background: var(--color-wall);
 }
 
-/* ------------------------------------------------------------------ *
- *  REDUCED MOTION
- * ------------------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *,
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
   }
 }

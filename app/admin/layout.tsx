@@ -1,12 +1,9 @@
 import type { ReactNode } from "react";
 
-/**
- * The editor sits outside the cinematic shell — no WebGL stage, no smooth
- * scroll, no custom cursor. It is a plain tool, and it should behave like one.
- */
+/** The editor is a plain tool: no public navigation, no 3D, always Persian. */
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="relative z-10 min-h-screen bg-[var(--color-ink)]">
+    <div data-locale="fa" dir="rtl" lang="fa" className="admin min-h-screen">
       {children}
     </div>
   );

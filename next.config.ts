@@ -2,9 +2,10 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  // three.js and its ecosystem ship modern ESM; nothing special needed for Next 15.
   images: {
     formats: ["image/avif", "image/webp"],
+    // The editor adds ?v=… to a replaced thumbnail so browsers fetch the new file.
+    localPatterns: [{ pathname: "/works/**" }, { pathname: "/portrait.jpg" }],
   },
 };
 

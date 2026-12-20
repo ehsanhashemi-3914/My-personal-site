@@ -2,82 +2,105 @@
 
 import { useEffect, useState } from "react";
 import { useStore } from "@/lib/store";
-import { useDict } from "@/lib/i18n/useDict";
+import { useDict, pick } from "@/lib/i18n/useDict";
 import { useScrollSpy } from "@/lib/hooks/useScrollSpy";
-import { useScrollTo } from "@/lib/hooks/useScrollTo";
 import { SECTION_IDS, NAV_SECTIONS } from "@/lib/sections";
 import { LangToggle } from "@/components/ui/LangToggle";
-import { Monogram } from "@/components/ui/Monogram";
 import { profile } from "@/content/profile";
 import { cn } from "@/lib/utils";
 
 export function Nav() {
-  const { d } = useDict();
+  const { d, locale } = useDict();
   const active = useStore((s) => s.activeSection);
-  const toggleMenu = useStore((s) => s.toggleMenu);
-  const scrollTo = useScrollTo();
   const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
   useScrollSpy(SECTION_IDS);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   return (
     <header
       className={cn(
-        "fixed inset-x-0 top-0 z-[75] transition-all duration-500",
-        scrolled
-          ? "border-b border-[var(--color-line)] bg-[var(--color-ink)]/55 backdrop-blur-xl"
-          : "border-b border-transparent",
+        "fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-200",
+        (scrolled || open) &&
+          "bg-wall-lit shadow-[0_1px_0_#c5cdcc,0_8px_20px_rgb(23_33_36/0.1)]",
       )}
     >
-      <div className="container-x flex h-[72px] items-center justify-between">
-        <button
-          onClick={() => scrollTo("hero")}
-          data-cursor="hover"
-          aria-label={profile.name.en}
+      <a
+        href="#works"
+        className="btn btn-primary absolute start-4 top-2 z-10 -translate-y-24 focus:translate-y-0"
+      >
+        {d.nav.skip}
+      </a>
+      <div className="wrap flex h-16 items-center justify-between gap-6">
+        <a
+          href="#hero"
+          onClick={() => setOpen(false)}
+          className="font-display text-base font-semibold sm:text-lg"
         >
-          <Monogram />
-        </button>
+          {pick(profile.name, locale)}
+        </a>
 
-        <nav className="hidden items-center gap-7 lg:flex">
+        <nav aria-label={d.nav.menu} className="hidden items-center gap-8 text-base lg:flex">
           {NAV_SECTIONS.map((id) => (
-            <button
+            <a
               key={id}
-              onClick={() => scrollTo(id)}
-              data-cursor="hover"
+              href={`#${id}`}
+              aria-current={active === id ? "true" : undefined}
               className={cn(
-                "relative text-sm text-[var(--color-lo)] transition-colors duration-300 hover:text-[var(--color-hi)]",
-                active === id && "text-[var(--color-hi)]",
+                "border-b-2 border-transparent py-1 transition-colors hover:text-firoozeh",
+                active === id && "border-firoozeh text-firoozeh",
               )}
             >
               {d.nav.links[id]}
-              {active === id && (
-                <span className="absolute -bottom-2 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[var(--color-mint)]" />
-              )}
-            </button>
+            </a>
           ))}
         </nav>
 
-        <div className="flex items-center gap-5">
+        <div className="flex items-center gap-2 sm:gap-5">
           <LangToggle />
-          <button
-            onClick={toggleMenu}
-            data-cursor="hover"
-            aria-label={d.nav.menu}
-            className="flex h-9 w-9 items-center justify-center lg:hidden"
+          <a
+            href="#contact"
+            className="btn btn-primary !hidden !min-h-10 !px-5 !py-1 text-base lg:!inline-flex"
           >
-            <span className="relative block h-2.5 w-6">
-              <span className="absolute left-0 top-0 h-px w-full bg-[var(--color-hi)]" />
-              <span className="absolute bottom-0 left-0 h-px w-2/3 bg-[var(--color-hi)]" />
-            </span>
+            {d.nav.links.contact}
+          </a>
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            onClick={() => setOpen((v) => !v)}
+            className="min-h-11 px-2 text-base font-semibold lg:hidden"
+          >
+            {open ? d.nav.close : d.nav.menu}
           </button>
         </div>
       </div>
+
+      <nav id="mobile-menu" hidden={!open} aria-label={d.nav.menu} className="wrap pb-6 lg:hidden">
+        {[...NAV_SECTIONS, "contact" as const].map((id) => (
+          <a
+            key={id}
+            href={`#${id}`}
+            onClick={() => setOpen(false)}
+            className="block border-t border-wall-shade py-3.5 font-display text-lg font-semibold"
+          >
+            {d.nav.links[id]}
+          </a>
+        ))}
+      </nav>
     </header>
   );
 }

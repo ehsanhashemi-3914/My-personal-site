@@ -1,91 +1,61 @@
 # Seyed Ehsan Hashemi — Portfolio
 
-A cinematic, WebGL-driven personal portfolio. Scrolling does not move a page —
-it moves a camera through a dark, volumetric world.
+A bilingual (English / Persian) portfolio. The work samples stand in a lit 3D
+showroom as physical slabs; below it, each one sits on a shelf with its price.
 
-## The concept: THE THREAD
-
-A single continuous curve of light winds through the void. The camera travels
-that curve as you scroll, and every section of the site is a station along it.
-Because one persistent WebGL canvas sits behind the entire document, sections
-never cut — the scene simply flows from one act to the next.
-
-The world reacts to presence: the camera leans toward the pointer, rolls and
-widens its lens with scroll speed, energy pulses race along the thread as you
-move faster, the particle field scatters away from the cursor, and headline
-glyphs lift one by one as you sweep across them.
-
-## Stack
-
-| Layer | Technology |
-|---|---|
-| Framework | Next.js 15 (App Router) · React 19 · TypeScript |
-| Styling | Tailwind CSS v4 with a CSS-variable token layer |
-| 3D | Three.js · React Three Fiber · Drei · custom GLSL |
-| Post-processing | Bloom · chromatic aberration · vignette · grain |
-| Motion | GSAP (ScrollTrigger) · Framer Motion |
-| Scroll | Lenis, driven from a single shared GSAP ticker |
-| State | Zustand |
-| Forms | React Hook Form · Zod |
-
-## Getting started
+## Run it
 
 ```bash
 npm install
-npm run dev
-```
-
-Then open <http://localhost:3000>.
-
-```bash
+npm run dev        # http://localhost:3000
 npm run build      # production build
-npm run typecheck  # tsc --noEmit
-npm run lint       # eslint
+npm run typecheck
 ```
 
-## Architecture notes
+`npm run build` fails with `EISDIR … readlink` when the project sits on an exFAT
+drive: Windows answers that call differently there, and webpack stops. Build from
+an NTFS drive, or let Vercel build it. `npm run dev` works on either.
 
-**One render loop.** Lenis is ticked by GSAP rather than its own `requestAnimationFrame`,
-so scroll, timeline animation and the 3D frame all advance together.
+## Add a work sample
 
-**Reactivity outside React.** Pointer position, pointer velocity and scroll
-velocity live in a mutable module (`lib/pointer.ts`) that the scene samples every
-frame. Nothing that animates per-frame goes through React state, so no re-renders
-happen in the hot path.
+1. Run `npm run dev` and open <http://localhost:3000/admin>.
+2. Choose «نمونه‌کار جدید», fill in the fields, upload a 3:2 picture
+   (about 1500×1000), and press «ذخیره».
+3. Commit and push. The live site shows the sample after it redeploys.
 
-**Adaptive quality.** Device signals pick a starting tier (particle count, thread
-resolution, effect budget, DPR) and a runtime performance monitor steps down if
-frames actually drop. `prefers-reduced-motion` switches the canvas to a single
-static frame and disables camera drift.
+There is no password. The editor writes to files in this folder, so it exists
+only while the dev server runs; production builds answer 404 at `/admin`
+(see `lib/admin/guard.ts`). `npm run dev` also listens on your local network,
+so avoid leaving it running on a network you don't trust.
 
-**Content stays crawlable.** Every section renders its real copy as server-rendered
-DOM, so the experience is readable to search engines and screen readers even though
-the atmosphere is drawn in WebGL.
+The first five samples stand in the hero. Reorder them in the editor.
 
-**Bilingual by construction.** English and Persian dictionaries are type-checked
-against each other — a missing translation key fails the build. Switching locale
-swaps typeface and flips the document to RTL.
-
-## Project layout
+## Where things live
 
 ```
-app/          routes, layout, global styles
-components/
-  experience/ WebGL stage: camera rig, thread, particle field, stations
-  sections/   the eight acts of the page
-  ui/         cursor, preloader, monogram, reactive text, glass panels
-  layout/     nav, fullscreen menu, footer
-lib/          store, scroll, i18n, pointer state, hooks
-content/      profile, projects, skills, journey, socials — edit these
+app/(site)/            the public page and its shell (nav, footer, dialog)
+app/admin/             the local editor
+app/api/               contact form; the editor's save and upload
+app/globals.css        design tokens: colours, type scale, shadows
+components/showroom/   the 3D scene and the detail dialog
+components/sections/   hero, works, about, skills, contact (journey is off the page)
+content/               profile, works, skills, journey, socials
+lib/i18n/              interface copy in both languages
 ```
 
-All copy and project data lives in `content/`. Updating the site means editing
-those files, not the components.
+## Design rules
 
-## Typography
+- **One light.** Daylight falls from the top left, in the 3D scene and in every
+  CSS shadow. New shadows should use `--cast` or `--cast-sm`.
+- **One accent.** Firoozeh (`--color-firoozeh`) marks what can be pressed.
+- **Type.** Persian headings use Noto Kufi Arabic, Persian text and figures use
+  Vazirmatn, Latin uses Archivo. All are self-hosted by `next/font`.
+- **Motion answers the visitor.** The scene renders on demand, so it uses no GPU
+  time at rest, and `prefers-reduced-motion` is respected.
 
-Display type is **Instrument Serif**, running text is **Newsreader**, and Persian
-is set in **Vazirmatn** — all served locally through `next/font`.
+## Contact form
+
+Copy `.env.example` to `.env.local` and fill in the SMTP values.
 
 ## License
 

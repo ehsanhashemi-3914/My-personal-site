@@ -1,15 +1,13 @@
 import type { SectionId } from "@/lib/store";
 
-/** Order of stations along the experience. */
+/** Order of the sections on the page. */
 export const SECTION_IDS: SectionId[] = [
   "hero",
+  "works",
   "about",
-  "journey",
   "skills",
-  "projects",
-  "social",
   "contact",
 ];
 
-/** Sections shown in the nav (everything except the hero). */
-export const NAV_SECTIONS: SectionId[] = SECTION_IDS.filter((id) => id !== "hero");
+/** Text links in the nav. Contact is a button, and the name links home. */
+export const NAV_SECTIONS: SectionId[] = ["works", "about", "skills"];

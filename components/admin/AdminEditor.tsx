@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import type { Work } from "@/content/works";
 
@@ -14,12 +14,11 @@ const EMPTY: Work = {
   description: { en: "", fa: "" },
   price: { en: "", fa: "" },
   tags: [],
-  accent: ["#6ee7d8", "#8b7cf6"],
+  accent: ["#0b6268", "#172124"],
 };
 
-const field =
-  "w-full rounded-[var(--radius-sm)] border border-[var(--color-line)] bg-white/[0.03] px-3 py-2 text-sm text-[var(--color-hi)] outline-none transition-colors focus:border-[var(--color-mint)]/60";
-const label = "block text-xs uppercase tracking-[0.16em] text-[var(--color-lo)]";
+const field = "field text-base";
+const label = "block text-base font-semibold";
 
 function slugify(value: string) {
   return value
@@ -37,6 +36,16 @@ export function AdminEditor({ initialWorks }: { initialWorks: Work[] }) {
   const fileInput = useRef<HTMLInputElement>(null);
 
   const current: Work | undefined = works[selected];
+
+  // Warn before closing the tab with unsaved edits.
+  const saved = useRef(JSON.stringify(initialWorks));
+  useEffect(() => {
+    const onLeave = (e: BeforeUnloadEvent) => {
+      if (JSON.stringify(works) !== saved.current) e.preventDefault();
+    };
+    window.addEventListener("beforeunload", onLeave);
+    return () => window.removeEventListener("beforeunload", onLeave);
+  }, [works]);
 
   const patch = useCallback(
     (changes: Partial<Work>) => {
@@ -85,6 +94,7 @@ export function AdminEditor({ initialWorks }: { initialWorks: Work[] }) {
       });
       const body = await res.json().catch(() => ({}));
       if (res.ok) {
+        saved.current = JSON.stringify(works);
         setState("saved");
         setMessage(`ذخیره شد — ${body.count} نمونه‌کار`);
         return;
@@ -143,13 +153,13 @@ export function AdminEditor({ initialWorks }: { initialWorks: Work[] }) {
   };
 
   return (
-    <div dir="rtl" className="mx-auto max-w-6xl px-6 py-10">
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--color-line)] pb-6">
+    <div className="wrap py-8">
+      <header className="sticky top-0 z-10 -mx-2 flex flex-wrap items-center justify-between gap-4 bg-wall px-2 py-4">
         <div>
-          <h1 className="text-2xl text-[var(--color-hi)]">مدیریت نمونه‌کارها</h1>
-          <p className="mt-1.5 text-sm text-[var(--color-lo)]">
+          <h1 className="!text-2xl">مدیریت نمونه‌کارها</h1>
+          <p className="mt-1 text-base text-slate">
             فقط روی کامپیوتر خودتان اجرا می‌شود. تغییرات در{" "}
-            <code className="text-[var(--color-mid)]">content/works.json</code> ذخیره
+            <code dir="ltr">content/works.json</code> ذخیره
             می‌شود.
           </p>
         </div>
@@ -159,8 +169,8 @@ export function AdminEditor({ initialWorks }: { initialWorks: Work[] }) {
             <span
               className={
                 state === "error"
-                  ? "text-sm text-[var(--color-rose)]"
-                  : "text-sm text-[var(--color-mint)]"
+                  ? "font-semibold text-danger"
+                  : "font-semibold text-firoozeh"
               }
             >
               {message}
@@ -169,9 +179,9 @@ export function AdminEditor({ initialWorks }: { initialWorks: Work[] }) {
           <button
             onClick={save}
             disabled={state === "saving"}
-            className="rounded-full border border-[var(--color-mint)]/45 bg-[var(--color-mint)]/10 px-6 py-2.5 text-sm text-[var(--color-hi)] transition-colors hover:bg-[var(--color-mint)]/20 disabled:opacity-50"
+            className="btn btn-primary"
           >
-            {state === "saving" ? "…" : "ذخیره"}
+            {state === "saving" ? "در حال ذخیره…" : "ذخیره"}
           </button>
         </div>
       </header>
@@ -182,15 +192,15 @@ export function AdminEditor({ initialWorks }: { initialWorks: Work[] }) {
           {works.map((w, i) => (
             <div
               key={`${w.slug}-${i}`}
-              className={`flex items-center gap-1 rounded-[var(--radius-sm)] border px-2 py-1.5 transition-colors ${
+              className={`flex items-center gap-1 rounded-md border px-2 py-1 transition-colors ${
                 i === selected
-                  ? "border-[var(--color-mint)]/45 bg-[var(--color-mint)]/10"
-                  : "border-[var(--color-line)]"
+                  ? "border-firoozeh bg-wall-lit"
+                  : "border-wall-shade"
               }`}
             >
               <button
                 onClick={() => setSelected(i)}
-                className="flex-1 truncate px-1 py-1 text-start text-sm text-[var(--color-hi)]"
+                className="flex-1 truncate px-1 py-1.5 text-start text-base"
               >
                 {w.title.fa || w.slug || "بدون عنوان"}
               </button>
@@ -198,7 +208,7 @@ export function AdminEditor({ initialWorks }: { initialWorks: Work[] }) {
                 onClick={() => move(i, -1)}
                 disabled={i === 0}
                 aria-label="بالا"
-                className="px-1.5 text-[var(--color-lo)] hover:text-[var(--color-hi)] disabled:opacity-25"
+                className="min-h-9 px-2 text-slate hover:text-graphite disabled:opacity-25"
               >
                 ↑
               </button>
@@ -206,14 +216,14 @@ export function AdminEditor({ initialWorks }: { initialWorks: Work[] }) {
                 onClick={() => move(i, 1)}
                 disabled={i === works.length - 1}
                 aria-label="پایین"
-                className="px-1.5 text-[var(--color-lo)] hover:text-[var(--color-hi)] disabled:opacity-25"
+                className="min-h-9 px-2 text-slate hover:text-graphite disabled:opacity-25"
               >
                 ↓
               </button>
               <button
                 onClick={() => removeWork(i)}
                 aria-label="حذف"
-                className="px-1.5 text-[var(--color-lo)] hover:text-[var(--color-rose)]"
+                className="min-h-9 px-2 text-slate hover:text-danger"
               >
                 ✕
               </button>
@@ -222,15 +232,15 @@ export function AdminEditor({ initialWorks }: { initialWorks: Work[] }) {
 
           <button
             onClick={addWork}
-            className="w-full rounded-[var(--radius-sm)] border border-dashed border-[var(--color-line-strong)] px-3 py-2.5 text-sm text-[var(--color-mid)] transition-colors hover:border-[var(--color-mint)]/45 hover:text-[var(--color-hi)]"
+            className="btn btn-plain !mt-4 w-full"
           >
-            + نمونه‌کار جدید
+            نمونه‌کار جدید
           </button>
         </aside>
 
         {/* form */}
         {current ? (
-          <section className="space-y-6 rounded-[var(--radius-lg)] border border-[var(--color-line)] p-6">
+          <section className="stone space-y-6 p-5 sm:p-8">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label className={label} htmlFor="slug">
@@ -286,18 +296,10 @@ export function AdminEditor({ initialWorks }: { initialWorks: Work[] }) {
                 <label className={label} htmlFor="tags">
                   برچسب‌ها (با ویرگول جدا کنید)
                 </label>
-                <input
-                  id="tags"
-                  className={`${field} mt-2`}
-                  value={current.tags.join(", ")}
-                  onChange={(e) =>
-                    patch({
-                      tags: e.target.value
-                        .split(",")
-                        .map((t) => t.trim())
-                        .filter(Boolean),
-                    })
-                  }
+                <TagsInput
+                  key={selected}
+                  value={current.tags}
+                  onChange={(tags) => patch({ tags })}
                 />
               </div>
               <div>
@@ -319,7 +321,7 @@ export function AdminEditor({ initialWorks }: { initialWorks: Work[] }) {
             <div>
               <span className={label}>تصویر</span>
               <div className="mt-2 flex flex-wrap items-center gap-4">
-                <div className="relative h-24 w-40 shrink-0 overflow-hidden rounded-[var(--radius-sm)] border border-[var(--color-line)]">
+                <div className="relative h-24 w-40 shrink-0 overflow-hidden rounded border border-wall-shade">
                   {current.thumbnail ? (
                     <Image
                       src={current.thumbnail}
@@ -353,14 +355,14 @@ export function AdminEditor({ initialWorks }: { initialWorks: Work[] }) {
                   />
                   <button
                     onClick={() => fileInput.current?.click()}
-                    className="rounded-full border border-[var(--color-line-strong)] px-5 py-2 text-sm text-[var(--color-hi)] transition-colors hover:border-[var(--color-mint)]/45"
+                    className="btn btn-plain"
                   >
                     انتخاب تصویر
                   </button>
                   {current.thumbnail && (
                     <button
                       onClick={() => patch({ thumbnail: undefined })}
-                      className="text-sm text-[var(--color-lo)] transition-colors hover:text-[var(--color-rose)]"
+                      className="text-link min-h-11 px-2 text-danger"
                     >
                       حذف تصویر
                     </button>
@@ -384,19 +386,45 @@ export function AdminEditor({ initialWorks }: { initialWorks: Work[] }) {
                       accent[i] = e.target.value;
                       patch({ accent });
                     }}
-                    className="h-9 w-16 cursor-pointer rounded border border-[var(--color-line)] bg-transparent"
+                    className="h-9 w-16 cursor-pointer rounded border border-wall-shade bg-transparent"
                   />
                 ))}
               </div>
             </div>
           </section>
         ) : (
-          <section className="rounded-[var(--radius-lg)] border border-dashed border-[var(--color-line-strong)] p-12 text-center text-[var(--color-lo)]">
+          <section className="stone p-12 text-center text-slate">
             هنوز نمونه‌کاری نیست. با دکمه‌ی «نمونه‌کار جدید» شروع کنید.
           </section>
         )}
       </div>
     </div>
+  );
+}
+
+/**
+ * Comma-separated tags. The raw text lives here: rebuilding it from the parsed
+ * list on every keystroke would delete each comma the moment it was typed.
+ */
+function TagsInput({
+  value,
+  onChange,
+}: {
+  value: string[];
+  onChange: (tags: string[]) => void;
+}) {
+  const [text, setText] = useState(value.join(", "));
+  return (
+    <input
+      id="tags"
+      className={`${field} mt-2`}
+      value={text}
+      onChange={(e) => {
+        setText(e.target.value);
+        // Persian keyboards type "،" rather than ",".
+        onChange(e.target.value.split(/[,،]/).map((t) => t.trim()).filter(Boolean));
+      }}
+    />
   );
 }
 

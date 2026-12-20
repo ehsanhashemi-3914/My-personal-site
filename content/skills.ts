@@ -4,7 +4,7 @@ export interface SkillGroup {
   items: string[];
 }
 
-/** Grouped by the role each technology plays — rendered as a constellation later. */
+/** Grouped by the role each technology plays — drawn as a stack, top layer first. */
 export const skillGroups: SkillGroup[] = [
   {
     id: "frontend",

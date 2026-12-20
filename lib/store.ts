@@ -1,66 +1,42 @@
 import { create } from "zustand";
+import type { Work } from "@/content/works";
 
 export type Locale = "en" | "fa";
 
 export type SectionId =
   | "hero"
+  | "works"
   | "about"
-  | "journey"
   | "skills"
-  | "projects"
-  | "social"
+  | "journey"
   | "contact";
 
-export type QualityTier = "high" | "medium" | "low";
-
 interface AppState {
-  /* i18n */
   locale: Locale;
   setLocale: (locale: Locale) => void;
-  toggleLocale: () => void;
 
-  /* preloader */
-  ready: boolean;
-  setReady: (ready: boolean) => void;
-
-  /* navigation */
-  menuOpen: boolean;
-  setMenuOpen: (open: boolean) => void;
-  toggleMenu: () => void;
-  /** Any modal/dialog that must freeze the page without opening the nav menu. */
-  dialogOpen: boolean;
-  setDialogOpen: (open: boolean) => void;
   activeSection: SectionId;
   setActiveSection: (id: SectionId) => void;
 
-  /* scroll — updated every frame; read via getState() in hot loops, not via hook */
-  scrollProgress: number;
-  setScrollProgress: (value: number) => void;
+  /** The sample open in the detail dialog. Set from the hero or the shelves. */
+  openWork: Work | null;
+  setOpenWork: (work: Work | null) => void;
 
-  /* rendering */
-  qualityTier: QualityTier;
-  setQualityTier: (tier: QualityTier) => void;
+  /** The sample a visitor asked to order; the contact form starts from it. */
+  inquiry: Work | null;
+  setInquiry: (work: Work | null) => void;
 }
 
-export const useStore = create<AppState>((set, get) => ({
+export const useStore = create<AppState>((set) => ({
   locale: "en",
   setLocale: (locale) => set({ locale }),
-  toggleLocale: () => set({ locale: get().locale === "en" ? "fa" : "en" }),
 
-  ready: false,
-  setReady: (ready) => set({ ready }),
-
-  menuOpen: false,
-  setMenuOpen: (menuOpen) => set({ menuOpen }),
-  toggleMenu: () => set({ menuOpen: !get().menuOpen }),
-  dialogOpen: false,
-  setDialogOpen: (dialogOpen) => set({ dialogOpen }),
   activeSection: "hero",
   setActiveSection: (activeSection) => set({ activeSection }),
 
-  scrollProgress: 0,
-  setScrollProgress: (scrollProgress) => set({ scrollProgress }),
+  openWork: null,
+  setOpenWork: (openWork) => set({ openWork }),
 
-  qualityTier: "high",
-  setQualityTier: (qualityTier) => set({ qualityTier }),
+  inquiry: null,
+  setInquiry: (inquiry) => set({ inquiry }),
 }));

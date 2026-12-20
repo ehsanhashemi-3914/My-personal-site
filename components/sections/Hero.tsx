@@ -1,159 +1,70 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import dynamic from "next/dynamic";
+import Image from "next/image";
+import { useState } from "react";
 import { useStore } from "@/lib/store";
 import { useDict, pick } from "@/lib/i18n/useDict";
-import { useScrollTo } from "@/lib/hooks/useScrollTo";
-import { ReactiveText } from "@/components/ui/ReactiveText";
-import { SocialIcon } from "@/components/ui/SocialIcon";
-import { MagneticButton } from "@/components/ui/MagneticButton";
-import { profile } from "@/content/profile";
-import { socials } from "@/content/socials";
+import { works, type Work } from "@/content/works";
 
-const EASE = [0.16, 1, 0.3, 1] as const;
+// WebGL needs a browser, and the headline should not wait for it.
+const Showroom = dynamic(() => import("@/components/showroom/Showroom"), { ssr: false });
+
+/** The first five samples stand in the hero; their order in /admin decides which. */
+const onDisplay = works.slice(0, 5);
 
 export function Hero() {
-  const { d, locale } = useDict();
-  const ready = useStore((s) => s.ready);
-  const reduced = useReducedMotion();
-  const scrollTo = useScrollTo();
-
-  const show = ready;
-
-  const rise = (delay: number) => ({
-    initial: reduced ? undefined : { opacity: 0, y: 32 },
-    animate: show ? { opacity: 1, y: 0 } : undefined,
-    transition: { duration: 1, ease: EASE, delay },
-  });
-
-  const facts = [
-    { label: d.hero.facts.based, value: pick(profile.location, locale) },
-    { label: d.hero.facts.focus, value: d.hero.facts.focusValue },
-    { label: d.hero.facts.reply, value: d.hero.facts.replyValue },
-  ];
+  const { d, locale, dir } = useDict();
+  const setOpenWork = useStore((s) => s.setOpenWork);
+  const [hovered, setHovered] = useState<Work | null>(null);
+  const first = onDisplay[0];
+  const named = hovered ?? first;
 
   return (
     <section
       id="hero"
-      className="relative flex min-h-screen w-full items-center overflow-hidden py-28"
+      className="stage relative isolate overflow-hidden pt-16 lg:pt-0 lg:min-h-[min(100svh,58rem)]"
     >
-      <div className="container-x w-full">
-        {/* identity — name and role lead the page, before the headline */}
-        <motion.div {...rise(0.08)} className="flex flex-wrap items-center gap-x-5 gap-y-3">
-          <span className="inline-flex items-center gap-2.5 rounded-full border border-[var(--color-line)] bg-white/[0.03] px-3.5 py-1.5 backdrop-blur-md">
-            <span className="relative flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--color-mint)] opacity-70" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[var(--color-mint)]" />
-            </span>
-            <span className="text-xs text-[var(--color-mid)]">{d.hero.available}</span>
-          </span>
-
-          <span className="flex items-center gap-3">
-            <span className="font-[family-name:var(--font-display)] text-lg text-[var(--color-hi)]">
-              {pick(profile.name, locale)}
-            </span>
-            <span className="h-4 w-px bg-[var(--color-line-strong)]" />
-            <span className="text-sm text-[var(--color-lo)]">
-              {pick(profile.role, locale)}
-            </span>
-          </span>
-        </motion.div>
-
-        <h1 className="mt-8 text-[length:var(--text-display)]">
-          <span className="block overflow-hidden pb-1">
-            <motion.span
-              className="block"
-              initial={reduced ? undefined : { y: "110%" }}
-              animate={show ? { y: 0 } : undefined}
-              transition={{ duration: 1.2, ease: EASE, delay: 0.2 }}
-            >
-              <ReactiveText text={d.hero.titleTop} lift={18} />
-            </motion.span>
-          </span>
-          <span className="block overflow-hidden pb-2">
-            <motion.span
-              className="block italic"
-              initial={reduced ? undefined : { y: "110%" }}
-              animate={show ? { y: 0 } : undefined}
-              transition={{ duration: 1.2, ease: EASE, delay: 0.32 }}
-            >
-              <ReactiveText text={d.hero.titleBottom} lift={18} gradient />
-            </motion.span>
-          </span>
-        </h1>
-
-        <motion.p
-          {...rise(0.5)}
-          className="mt-8 max-w-2xl text-[length:var(--text-lead)] leading-relaxed text-[var(--color-mid)]"
-        >
-          {d.hero.lead}
-        </motion.p>
-
-        {/* calls to action */}
-        <motion.div {...rise(0.62)} className="mt-10 flex flex-wrap items-center gap-4">
-          <MagneticButton
-            onClick={() => scrollTo("projects")}
-            strength={0.22}
-            className="rounded-full border border-[var(--color-mint)]/45 bg-[var(--color-mint)]/10 px-7 py-3.5 text-sm text-[var(--color-hi)] transition-colors duration-500 hover:bg-[var(--color-mint)]/20"
-          >
-            {d.hero.ctaWork}
-          </MagneticButton>
-          <MagneticButton
-            onClick={() => scrollTo("contact")}
-            strength={0.22}
-            className="rounded-full border border-[var(--color-line-strong)] px-7 py-3.5 text-sm text-[var(--color-hi)] transition-colors duration-500 hover:border-[var(--color-mint)]/45 hover:bg-white/5"
-          >
-            {d.hero.ctaContact}
-          </MagneticButton>
-
-          <span className="mx-1 hidden h-6 w-px bg-[var(--color-line)] sm:block" />
-
-          <div className="flex items-center gap-2.5">
-            {socials
-              .filter((s) => s.id !== "phone")
-              .map((s) => (
-                <a
-                  key={s.id}
-                  href={s.url}
-                  target={s.id === "email" ? undefined : "_blank"}
-                  rel="noopener noreferrer"
-                  aria-label={s.label}
-                  data-cursor="hover"
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--color-line)] text-[var(--color-mid)] transition-colors duration-300 hover:border-[var(--color-mint)]/45 hover:text-[var(--color-mint)]"
-                >
-                  <SocialIcon id={s.id} />
-                </a>
-              ))}
+      <div className="wrap pointer-events-none relative z-10 flex items-center pt-12 sm:pt-16 lg:min-h-[inherit] lg:pb-12 lg:pt-20">
+        <div className="pointer-events-auto max-w-xl lg:w-[40%]">
+          <h1>{d.hero.title}</h1>
+          <p className="lead mt-6 lg:max-w-[26rem]">{d.hero.lead}</p>
+          <div className="mt-9 flex flex-wrap gap-4">
+            <a href="#works" className="btn btn-primary">{d.hero.ctaWork}</a>
+            <a href="#contact" className="btn btn-plain">{d.hero.ctaContact}</a>
           </div>
-        </motion.div>
+          <p className="mt-8 text-base text-slate">{d.hero.note}</p>
+        </div>
+      </div>
 
-        {/* quick facts — gives the page substance above the fold */}
-        <motion.dl
-          {...rise(0.74)}
-          className="mt-14 grid max-w-3xl gap-x-10 gap-y-6 border-t border-[var(--color-line)] pt-8 sm:grid-cols-3"
-        >
-          {facts.map((f) => (
-            <div key={f.label}>
-              <dt className="eyebrow">{f.label}</dt>
-              <dd className="mt-2 text-sm text-[var(--color-hi)]">{f.value}</dd>
-            </div>
-          ))}
-        </motion.dl>
-
-        {/* scroll cue */}
-        <motion.button
-          {...rise(0.86)}
-          onClick={() => scrollTo("about")}
-          data-cursor="hover"
-          className="group mt-12 flex items-center gap-3"
-        >
-          <span className="relative flex h-10 w-6 items-start justify-center rounded-full border border-[var(--color-line-strong)] pt-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-mint)] [animation:scroll-hint_2s_ease-in-out_infinite]" />
-          </span>
-          <span className="eyebrow transition-colors duration-300 group-hover:text-[var(--color-hi)]">
-            {d.hero.scroll}
-          </span>
-        </motion.button>
+      <div className="relative h-[68vw] max-h-[34rem] lg:absolute lg:inset-0 lg:h-auto lg:max-h-none">
+        {first && (
+          <Showroom
+            works={onDisplay}
+            rtl={dir === "rtl"}
+            onHover={setHovered}
+            onSelect={setOpenWork}
+            fallback={
+              first.thumbnail ? (
+                <div className="flex h-full items-center justify-center p-8">
+                  <span className="slab aspect-[3/2] w-4/5">
+                    <Image src={first.thumbnail} alt="" fill sizes="60vw" className="object-cover" />
+                  </span>
+                </div>
+              ) : null
+            }
+          />
+        )}
+        {/* Names whatever the pointer is on, like the label beside an exhibit. */}
+        {named && (
+          <p
+            aria-hidden
+            className="pointer-events-none absolute bottom-6 end-0 hidden w-[60%] justify-center gap-4 text-base lg:flex"
+          >
+            <span className="font-semibold">{pick(named.title, locale)}</span>
+            <span className="text-slate">{pick(named.price, locale)}</span>
+          </p>
+        )}
       </div>
     </section>
   );

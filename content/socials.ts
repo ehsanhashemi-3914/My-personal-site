@@ -13,16 +13,16 @@ export const socials: Social[] = [
   {
     id: "instagram",
     label: "Instagram",
-    handle: "@nothing.is_endless",
+    handle: "@seyed.ehsan.hashemi0",
     // Tracking parameters from the shared link intentionally stripped.
-    url: "https://www.instagram.com/nothing.is_endless",
+    url: "https://www.instagram.com/seyed.ehsan.hashemi0",
     ltr: true,
   },
   {
     id: "telegram",
     label: "Telegram",
-    handle: "@EhsanHashemi_1453",
-    url: "https://t.me/EhsanHashemi_1453",
+    handle: "@ehsanhashemi110",
+    url: "https://t.me/ehsanhashemi110",
     ltr: true,
   },
   {
@@ -35,8 +35,8 @@ export const socials: Social[] = [
   {
     id: "email",
     label: "Email",
-    handle: "bedune.freefire@gmail.com",
-    url: "mailto:bedune.freefire@gmail.com",
+    handle: "seyedehsanhashemi.it@gmail.com",
+    url: "mailto:seyedehsanhashemi.it@gmail.com",
     ltr: true,
   },
   {
