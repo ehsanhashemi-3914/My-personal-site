@@ -53,7 +53,7 @@ lib/i18n/              interface copy in both languages
   image. Personal reference photos in `my_picture/` stay out of version control.
 - **Colour.** Black and charcoal form the main dark surfaces. The story and
   contact sections use burgundy. Red marks actions and important details.
-- **Type.** Vazirmatn and Archivo are self-hosted by `next/font`.
+- **Type.** Persian uses Pinar when regular.woff2, bold.woff2 and extrabold.woff2 are supplied in public/fonts/pinar/ before building. Keep licensed files outside Git. Vazirmatn is the fallback and Archivo is used for English.
 - **Motion answers the visitor.** The scene renders on demand, so it uses no GPU
   time at rest, and `prefers-reduced-motion` is respected.
 

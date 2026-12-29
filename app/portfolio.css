@@ -67,7 +67,7 @@
 }
 .settings .lang-toggle { width: auto; border-radius: 3rem; padding: 0 1rem; gap: .55rem; font-size: .88rem; font-weight: 650; }
 .lang-toggle[lang="en"] { font-family: var(--font-latin), sans-serif; }
-.lang-toggle[lang="fa"] { font-family: var(--font-fa-text), sans-serif; font-size: 1rem; }
+.lang-toggle[lang="fa"] { font-family: var(--persian), sans-serif; font-size: 1rem; }
 .settings .menu-toggle { display: none; }
 
 /* Portrait and introduction */

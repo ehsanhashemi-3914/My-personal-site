@@ -1,5 +1,27 @@
 @import "tailwindcss";
 @import "./portfolio.css";
+@import "./motion.css";
+
+@font-face {
+  font-family: Pinar;
+  src: url("/fonts/pinar/regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Pinar;
+  src: url("/fonts/pinar/bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Pinar;
+  src: url("/fonts/pinar/extrabold.woff2") format("woff2");
+  font-weight: 800;
+  font-display: swap;
+}
 
 @theme inline {
   --color-wall: var(--page);
@@ -46,7 +68,12 @@
   --accent: var(--burgundy);
   color-scheme: light;
 }
-[data-locale="fa"] { --text: var(--font-fa-text), var(--font-latin), Tahoma, sans-serif; }
+:root { --persian: var(--font-fa-text); }
+:root[data-pinar] { --persian: Pinar, var(--font-fa-text); }
+[data-locale="fa"] { --text: var(--persian), var(--font-latin), Tahoma, sans-serif; }
+
+[data-locale="fa"] :is(h1, h2, #name-title) { font-weight: 800; }
+[data-locale="fa"] :is(.profession, .btn, h3) { font-weight: 700; }
 
 @layer base {
   html {

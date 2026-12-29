@@ -1,0 +1,80 @@
+/* Motion is additive. All content stays visible without JavaScript or scroll timelines. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes intro-rise {
+    from { opacity: 0; translate: 0 1.5rem; }
+    to { opacity: 1; translate: 0 0; }
+  }
+  @keyframes portrait-in { from { scale: 1.085; filter: brightness(.72); } }
+  @keyframes cue-drift { 50% { translate: 0 5px; } }
+  @keyframes scene-in {
+    from { opacity: .35; transform: scale(1.09) translateY(3%); }
+    to { opacity: 1; transform: none; }
+  }
+  .hero-photo img { animation: portrait-in 1.4s cubic-bezier(.16,.85,.25,1) backwards; }
+  .hero-text > *, .hero-bottom {
+    animation: intro-rise .74s cubic-bezier(.16,1,.3,1) backwards;
+  }
+  .hero-text h1 { animation-delay: .08s; }
+  .hero-text .profession { animation-delay: .17s; }
+  .hero-text .hero-description { animation-delay: .25s; }
+  .hero-text .hero-actions { animation-delay: .33s; }
+  .hero-bottom { animation-delay: .42s; }
+  .hero-text > :focus-within, .hero-bottom:focus-within { animation: none; }
+  .scroll-cue svg { animation: cue-drift 1.5s ease-in-out 1s 2; }
+  .chapter-photo img { animation: scene-in .7s cubic-bezier(.2,.8,.25,1); }
+  .chapter-toggle svg { transition: rotate .4s; }
+  [aria-expanded=true] .chapter-toggle svg { rotate: 180deg; }
+  .gallery { animation: intro-rise .45s ease-out; }
+  @media (hover: hover) and (pointer: fine) {
+    #hero::before {
+      content: ""; pointer-events: none; position: absolute; inset: 0; z-index: 0;
+      background: radial-gradient(22rem circle at var(--light-x, 50%) var(--light-y, 50%), #fa244521, transparent);
+      opacity: 0; transition: opacity .45s;
+    }
+    #hero .intro { position: relative; }
+    #hero:hover::before { opacity: 1; }
+    .btn svg { transition: translate .3s ease; }
+    .btn:hover svg.diagonal { translate: 3px -3px; }
+    [dir=rtl] .btn:hover svg.diagonal { translate: -3px -3px; }
+  }
+
+  @supports (animation-timeline: view()) and (animation-range: entry 0% exit 100%) {
+    @keyframes reading-progress { from { scale: 0 1; } to { scale: 1 1; } }
+    @keyframes hero-depth { to { transform: translateY(6%) scale(1.14); } }
+    @keyframes hero-leave { to { translate: 0 -7vh; opacity: .1; } }
+    @keyframes portrait-depth {
+      from { transform: translateY(-5%) scale(1.12); }
+      to { transform: translateY(5%) scale(1.12); }
+    }
+    @keyframes step-depth { from { translate: 0 12px; } to { translate: 0 -12px; } }
+
+    .site-header::after {
+      content: ""; position: absolute; inset: auto 0 0; height: 2px; pointer-events: none;
+      transform-origin: left center; background: var(--red);
+      animation: reading-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+    [dir=rtl] .site-header::after { transform-origin: right center; }
+    #hero { view-timeline-name: --intro-scroll; }
+    .hero-photo img {
+      animation: portrait-in 1.4s cubic-bezier(.16,.85,.25,1) backwards, hero-depth linear both;
+      animation-timeline: auto, --intro-scroll;
+      animation-range: normal, exit 0% exit 100%;
+    }
+    @media (min-width: 761px) {
+      .intro:not(:focus-within) {
+        animation: hero-leave linear both;
+        animation-timeline: --intro-scroll;
+        animation-range: exit 0% exit 85%;
+      }
+    }
+    /* Clip artwork without making its frame a separate scroll container. */
+    .about-photo, .process-art { overflow: clip; }
+    .about-photo img, .process-art span {
+      animation: portrait-depth linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+    .process-art span { animation-name: step-depth; }
+  }
+}

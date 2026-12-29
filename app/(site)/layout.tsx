@@ -1,3 +1,4 @@
+import { SiteMotion } from "@/components/ui/SiteMotion";
 import type { ReactNode } from "react";
 import { Nav } from "@/components/layout/Nav";
 import { Footer } from "@/components/layout/Footer";
@@ -12,6 +13,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
     <>
       <LocaleSync />
+      <SiteMotion />
       <Nav />
       <main id="main">{children}</main>
       <Footer />

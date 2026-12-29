@@ -36,3 +36,6 @@ next-env.d.ts
 
 # Private photo references (only optimized portraits belong in public)
 /my_picture/
+
+# Locally supplied commercial webfonts
+/public/fonts/pinar/

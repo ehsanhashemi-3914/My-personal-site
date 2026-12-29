@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import type { Metadata, Viewport } from "next";
 import { Archivo, Vazirmatn } from "next/font/google";
 import "./globals.css";
@@ -13,7 +15,10 @@ const latin = Archivo({
   display: "swap",
 });
 
-/** Variable weight for both the Persian display type and running text. */
+// Keep Vazirmatn available when a deployment has no licensed Pinar files.
+const hasPinar = ["regular", "bold", "extrabold"].every(weight =>
+  existsSync(join(process.cwd(), "public", "fonts", "pinar", weight + ".woff2"))
+);
 const persianText = Vazirmatn({
   subsets: ["arabic"],
   variable: "--font-fa-text",
@@ -86,6 +91,7 @@ export default function RootLayout({
       lang="fa"
       dir="rtl"
       data-locale="fa"
+      data-pinar={hasPinar ? "true" : undefined}
       className={`${latin.variable} ${persianText.variable}`}
       suppressHydrationWarning
     >
