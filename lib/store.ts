@@ -18,7 +18,7 @@ interface AppState {
   activeSection: SectionId;
   setActiveSection: (id: SectionId) => void;
 
-  /** The sample open in the detail dialog. Set from the hero or the shelves. */
+  /** Shared by the project grid and the optional 3D gallery. */
   openWork: Work | null;
   setOpenWork: (work: Work | null) => void;
 
@@ -28,7 +28,7 @@ interface AppState {
 }
 
 export const useStore = create<AppState>((set) => ({
-  locale: "en",
+  locale: "fa",
   setLocale: (locale) => set({ locale }),
 
   activeSection: "hero",

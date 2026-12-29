@@ -1,42 +1,38 @@
-export interface Milestone {
-  /** Shown as the date label; localised so Persian readers see the Solar Hijri month. */
-  year: { en: string; fa: string };
-  title: { en: string; fa: string };
-  body: { en: string; fa: string };
-}
-
-/** Real milestones, dated from the first commits of each project on GitHub. */
-export const journey: Milestone[] = [
+export const journey = [
   {
+    image: "games",
     year: { en: "Jun 2026", fa: "خرداد ۱۴۰۵" },
-    title: { en: "First projects", fa: "اولین پروژه‌ها" },
+    title: { en: "My first browser games", fa: "شروع با بازی‌های کوچک" },
     body: {
-      en: "Started building for the web in earnest — first pages and small browser games, learning by shipping.",
-      fa: "ساختن برای وب را جدی شروع کردم؛ اولین صفحه‌ها و بازی‌های کوچکِ مرورگری، یادگیری با ساختن و منتشر کردن.",
+      en: "I started with small games that ran in a browser. Publishing those first games and web pages let me share something people could try with a single click.",
+      fa: "اولین تجربه‌هایم با بازی‌های کوچک مرورگری و صفحه‌های وب بود. جذابیتش برایم این بود که با فرستادن یک لینک، دیگران هم می‌توانستند چیزی را که ساخته بودم امتحان کنند.",
     },
   },
   {
+    image: "web",
     year: { en: "Jul 2026", fa: "تیر ۱۴۰۵" },
-    title: { en: "Landing pages & shops", fa: "لندینگ‌ها و فروشگاه‌ها" },
+    title: { en: "From play to storefronts", fa: "از بازی تا ویترین فروشگاه" },
     body: {
-      en: "Shipped a run of responsive, animation-rich sites: a restaurant landing, e-commerce storefronts and an AI product page.",
-      fa: "مجموعه‌ای از سایت‌های واکنش‌گرا و پرانیمیشن منتشر کردم: لندینگ رستوران، فروشگاه‌های آنلاین و صفحه‌ی یک محصول هوش مصنوعی.",
+      en: "I built restaurant pages and online storefronts. Each project had a different challenge, from making a menu easy to read on a phone to helping shoppers compare products.",
+      fa: "برای رستوران و فروشگاه‌های آنلاین صفحه‌هایی ساختم که روی گوشی هم راحت بشود از آن‌ها استفاده کرد. این بار به این فکر می‌کردم که مشتری چطور منو را بخواند یا بین چند محصول انتخاب کند.",
     },
   },
   {
+    image: "audio",
     year: { en: "Aug 2026", fa: "مرداد ۱۴۰۵" },
-    title: { en: "3D, bilingual and AI tools", fa: "سه‌بعدی، دوزبانه و ابزارهای AI" },
+    title: { en: "Turning notes into narration", fa: "از یادداشت تا روایت صوتی" },
     body: {
-      en: "Built this 3D bilingual portfolio, a bilingual café site, and an AI tool that turns rough notes into narrated YouTube scripts.",
-      fa: "همین پورتفولیوی سه‌بعدی و دوزبانه، سایت دوزبانه‌ی کافه و ابزاری با هوش مصنوعی ساختم که یادداشت خام را به روایت صوتی یوتیوب تبدیل می‌کند.",
+      en: "I built an AI tool that turns rough notes into narrated scripts for YouTube. Around the same time I made a bilingual café site and the first 3D version of this portfolio.",
+      fa: "ابزاری با هوش مصنوعی ساختم که یادداشت‌های پراکنده را به روایت صوتی برای ویدیوهای یوتیوب تبدیل می‌کرد. همان موقع سایت دوزبانه‌ی یک کافه و اولین نسخه‌ی سه‌بعدی این سایت را هم ساختم.",
     },
   },
   {
-    year: { en: "Sep 2026", fa: "مهر ۱۴۰۵" },
-    title: { en: "Full products: real-time & admin", fa: "محصولِ کامل: لحظه‌ای و پنل مدیریت" },
+    image: "today",
+    year: { en: "Today", fa: "امروز" },
+    title: { en: "Vibe coding with you", fa: "وایب‌کدینگ برای ایده‌های شما" },
     body: {
-      en: "Designed two product concepts for Hills Project: a real-time community messenger and a member-matching platform with a full admin panel.",
-      fa: "برای پروژه هیلز دو محصول طراحی کردم: یک پیام‌رسانِ لحظه‌ای برای کامیونیتی و یک پلتفرم مچینگ اعضا با پنل مدیریت کامل.",
+      en: "Now I work with AI to build games, apps, websites and custom tools. We start with the one part of your idea you most want to try and build from there.",
+      fa: "امروز با کمک هوش مصنوعی بازی، اپلیکیشن، سایت و ابزارهای سفارشی می‌سازم. برای شروع، بخشی از ایده‌تان را می‌سازیم که بیشتر از همه مشتاق امتحان کردنش هستید.",
     },
   },
 ];

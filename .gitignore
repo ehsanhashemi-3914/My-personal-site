@@ -33,3 +33,6 @@ next-env.d.ts
 .vscode/*
 !.vscode/launch.json
 .idea/
+
+# Private photo references (only optimized portraits belong in public)
+/my_picture/

@@ -2,13 +2,12 @@
 
 import Image from "next/image";
 import { useEffect, useRef } from "react";
+import { Icon } from "@/components/ui/Icon";
+import { digits } from "@/lib/utils";
 import { useStore } from "@/lib/store";
-import { useDict, pick } from "@/lib/i18n/useDict";
+import { useDict } from "@/lib/i18n/useDict";
 
-/**
- * Detail view. A native <dialog> already traps focus, closes on Escape and
- * returns focus to the button that opened it, so none of that is written here.
- */
+/** The native dialog manages keyboard focus, escape and focus restoration. */
 export function WorkDialog() {
   const { d, locale } = useDict();
   const work = useStore((s) => s.openWork);
@@ -17,10 +16,14 @@ export function WorkDialog() {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    if (work && !ref.current?.open) ref.current?.showModal();
+    if (work && ref.current && !ref.current.open) {
+      ref.current.showModal();
+      ref.current.scrollTop = 0;
+    }
   }, [work]);
 
   const close = () => ref.current?.close();
+  const description = work?.description[locale].trim() || work?.summary[locale].trim();
 
   return (
     <dialog
@@ -28,65 +31,50 @@ export function WorkDialog() {
       className="work-dialog"
       aria-labelledby="work-dialog-title"
       onClose={() => setOpenWork(null)}
-      // The backdrop belongs to the dialog element itself; its content does not.
-      onClick={(e) => e.target === e.currentTarget && close()}
+      onClick={(event) => event.target === event.currentTarget && close()}
     >
       {work && (
         <div>
-          <div className="sticky top-0 z-10 flex items-center justify-between gap-4 bg-[#fafbfb] px-5 py-3 shadow-[0_1px_0_#c5cdcc] sm:px-8">
-            <h2 id="work-dialog-title" className="!text-xl">{pick(work.title, locale)}</h2>
-            <button type="button" onClick={close} className="text-link min-h-11 px-2 font-semibold">
-              {d.works.close}
+          <div className="dialog-head sticky top-0 z-10 flex items-center justify-between gap-4 px-5 py-3 sm:px-8">
+            <h2 id="work-dialog-title" className="!text-xl">{work.title[locale]}</h2>
+            <button type="button" onClick={close} aria-label={d.works.close} className="close-dialog">
+              <Icon name="close" />
             </button>
           </div>
-
-          {work.thumbnail && (
-            <div className="px-5 pt-5 sm:px-8 sm:pt-8">
-              <span className="slab aspect-[3/2]">
-                <Image
-                  src={work.thumbnail}
-                  alt={pick(work.title, locale)}
-                  fill
-                  sizes="(max-width: 1024px) 92vw, 960px"
-                  className="object-cover"
-                />
-              </span>
-            </div>
-          )}
-
-          <div className="grid gap-8 px-5 py-8 sm:px-8 md:grid-cols-[1fr_17rem] md:gap-12">
-            <div>
-              <p className="max-w-[38rem] whitespace-pre-line">{pick(work.description, locale).trim() || pick(work.summary, locale)}</p>
-              {work.tags.length > 0 && (
-                <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-1 text-base text-slate">
-                  {work.tags.map((t) => (
-                    <li key={t}><bdi>{t}</bdi></li>
-                  ))}
-                </ul>
+          <div className="dialog-body">
+            <div className="dialog-overview">
+              {work.thumbnail && (
+                <span className="work-image aspect-[3/2]">
+                  <Image src={work.thumbnail} alt={work.title[locale]} fill
+                    sizes="(max-width: 760px) 90vw, 680px" className="object-contain" />
+                </span>
               )}
-            </div>
-
-            <div className="flex flex-col gap-4">
-              <div className="mb-2">
-                <p className="text-base text-slate">{d.works.price}</p>
-                <p className="figure mt-1 text-2xl">{pick(work.price, locale)}</p>
-              </div>
-              <a
-                href="#contact"
-                onClick={() => {
-                  setInquiry(work);
-                  close();
-                }}
-                className="btn btn-primary"
-              >
-                {d.works.order}
-              </a>
-              {work.link && (
-                <a href={work.link} target="_blank" rel="noopener noreferrer" className="btn btn-plain">
-                  {d.works.open}
+              <div className="flex flex-col gap-4">
+                {work.price[locale] && (
+                  <div className="mb-2">
+                    <p className="text-base text-slate">{d.works.price}</p>
+                    <p className="figure mt-1 text-2xl">{digits(work.price[locale], locale)}</p>
+                  </div>
+                )}
+                <a href="#project-request" className="btn btn-primary"
+                  onClick={() => { setInquiry({ ...work }); close(); }}>
+                  {d.works.order}
                 </a>
-              )}
+                {work.link && (
+                  <a href={work.link} target="_blank" rel="noopener noreferrer" className="btn btn-plain">
+                    {d.works.open}<Icon name="arrow" size={17} />
+                  </a>
+                )}
+              </div>
             </div>
+            {(description || work.tags.length > 0) && (
+              <div className="dialog-description">
+                {description && <p>{description}</p>}
+                {work.tags.length > 0 && (
+                  <ul>{work.tags.map(t => <li key={t}><bdi>{t}</bdi></li>)}</ul>
+                )}
+              </div>
+            )}
           </div>
         </div>
       )}

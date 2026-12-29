@@ -1,70 +1,67 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useState } from "react";
-import { useStore } from "@/lib/store";
-import { useDict, pick } from "@/lib/i18n/useDict";
-import { works, type Work } from "@/content/works";
+import { useEffect, useState } from "react";
+import { useDict } from "@/lib/i18n/useDict";
+import { profile } from "@/content/profile";
+import { socials } from "@/content/socials";
+import { SocialIcon } from "@/components/ui/SocialIcon";
+import { Icon } from "@/components/ui/Icon";
 
-// WebGL needs a browser, and the headline should not wait for it.
-const Showroom = dynamic(() => import("@/components/showroom/Showroom"), { ssr: false });
-
-/** The first five samples stand in the hero; their order in /admin decides which. */
-const onDisplay = works.slice(0, 5);
-
-export function Hero() {
-  const { d, locale, dir } = useDict();
-  const setOpenWork = useStore((s) => s.setOpenWork);
-  const [hovered, setHovered] = useState<Work | null>(null);
-  const first = onDisplay[0];
-  const named = hovered ?? first;
+function LocalTime() {
+  const { locale } = useDict();
+  const [time, setTime] = useState("");
+  useEffect(() => {
+    const clock = new Intl.DateTimeFormat(locale === "fa" ? "fa-IR" : "en-GB", {
+      hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Asia/Tehran",
+    });
+    const tick = () => setTime(clock.format(new Date()));
+    tick();
+    const timer = setInterval(tick, 10000);
+    return () => clearInterval(timer);
+  }, [locale]);
 
   return (
-    <section
-      id="hero"
-      className="stage relative isolate overflow-hidden pt-16 lg:pt-0 lg:min-h-[min(100svh,58rem)]"
-    >
-      <div className="wrap pointer-events-none relative z-10 flex items-center pt-12 sm:pt-16 lg:min-h-[inherit] lg:pb-12 lg:pt-20">
-        <div className="pointer-events-auto max-w-xl lg:w-[40%]">
-          <h1>{d.hero.title}</h1>
-          <p className="lead mt-6 lg:max-w-[26rem]">{d.hero.lead}</p>
-          <div className="mt-9 flex flex-wrap gap-4">
-            <a href="#works" className="btn btn-primary">{d.hero.ctaWork}</a>
-            <a href="#contact" className="btn btn-plain">{d.hero.ctaContact}</a>
+    <div className="location">
+      <Icon name="pin" size={17} />
+      {profile.location[locale]}
+      {time && <bdi dir="ltr">{time}</bdi>}
+    </div>
+  );
+}
+
+export function Hero() {
+  const { d, locale } = useDict();
+  return (
+    <section id="hero" aria-labelledby="name-title">
+      <div className="hero-photo">
+        <Image src="/portraits/workspace.webp" alt={profile.name[locale]} fill priority unoptimized />
+      </div>
+      <div className="wrap intro">
+        <div className="hero-text">
+          <p className="availability">{d.hero.note}</p>
+          <h1 id="name-title">{profile.name[locale]}</h1>
+          <p className="profession">
+            {d.hero.profession} <span>{d.hero.role}</span>
+          </p>
+          <p className="hero-description">{d.hero.lead}</p>
+          <div className="hero-actions">
+            <a href="#contact" className="btn btn-primary">{d.hero.ctaContact}<Icon name="arrow" /></a>
+            <a href="#works" className="btn btn-plain">{d.hero.ctaWork}<Icon name="grid" size={18} /></a>
           </div>
-          <p className="mt-8 text-base text-slate">{d.hero.note}</p>
         </div>
       </div>
-
-      <div className="relative h-[68vw] max-h-[34rem] lg:absolute lg:inset-0 lg:h-auto lg:max-h-none">
-        {first && (
-          <Showroom
-            works={onDisplay}
-            rtl={dir === "rtl"}
-            onHover={setHovered}
-            onSelect={setOpenWork}
-            fallback={
-              first.thumbnail ? (
-                <div className="flex h-full items-center justify-center p-8">
-                  <span className="slab aspect-[3/2] w-4/5">
-                    <Image src={first.thumbnail} alt="" fill sizes="60vw" className="object-cover" />
-                  </span>
-                </div>
-              ) : null
-            }
-          />
-        )}
-        {/* Names whatever the pointer is on, like the label beside an exhibit. */}
-        {named && (
-          <p
-            aria-hidden
-            className="pointer-events-none absolute bottom-6 end-0 hidden w-[60%] justify-center gap-4 text-base lg:flex"
-          >
-            <span className="font-semibold">{pick(named.title, locale)}</span>
-            <span className="text-slate">{pick(named.price, locale)}</span>
-          </p>
-        )}
+      <div className="wrap hero-bottom">
+        <div className="hero-socials">
+          {socials.filter(s => s.id !== "phone").map(s => (
+            <a key={s.id} href={s.url} aria-label={s.label} title={s.label}
+              target={s.url.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer">
+              <SocialIcon id={s.id} />
+            </a>
+          ))}
+        </div>
+        <a className="scroll-cue" href="#about" aria-label={d.nav.links.about}><Icon name="down" /></a>
+        <LocalTime />
       </div>
     </section>
   );

@@ -1,22 +1,26 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useStore } from "@/lib/store";
-import { useDict, pick } from "@/lib/i18n/useDict";
+import { useEffect, useRef, useState } from "react";
+import { useStore, type SectionId } from "@/lib/store";
+import { useDict } from "@/lib/i18n/useDict";
 import { useScrollSpy } from "@/lib/hooks/useScrollSpy";
-import { SECTION_IDS, NAV_SECTIONS } from "@/lib/sections";
+import { SECTION_IDS } from "@/lib/sections";
 import { LangToggle } from "@/components/ui/LangToggle";
+import { Icon, Monogram } from "@/components/ui/Icon";
 import { profile } from "@/content/profile";
-import { cn } from "@/lib/utils";
 
 export function Nav() {
   const { d, locale } = useDict();
   const active = useStore((s) => s.activeSection);
+  const [selected, setSelected] = useState<SectionId | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [light, setLight] = useState(false);
+  const menuToggle = useRef<HTMLButtonElement>(null);
   useScrollSpy(SECTION_IDS);
 
   useEffect(() => {
+    setLight(document.documentElement.dataset.theme === "light");
     const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -25,82 +29,70 @@ export function Nav() {
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        menuToggle.current?.focus();
+      }
+    };
+    const close = () => setOpen(false);
+    const wide = window.matchMedia("(min-width: 900px)");
+    wide.addEventListener("change", close);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      wide.removeEventListener("change", close);
+      window.removeEventListener("keydown", onKey);
+    };
   }, [open]);
 
+  // Keep the destination highlighted while smooth scrolling past other links.
+  useEffect(() => {
+    if (!selected) return;
+    let timer: number;
+    const settle = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setSelected(null), 150);
+    };
+    settle();
+    window.addEventListener("scroll", settle, { passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("scroll", settle);
+    };
+  }, [selected]);
+
+  function changeTheme() {
+    const next = light ? "dark" : "light";
+    document.documentElement.dataset.theme = next;
+    setLight(!light);
+    try { localStorage.setItem("site-theme", next); } catch { /* Session only. */ }
+  }
+
   return (
-    <header
-      className={cn(
-        "fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-200",
-        (scrolled || open) &&
-          "bg-wall-lit shadow-[0_1px_0_#c5cdcc,0_8px_20px_rgb(23_33_36/0.1)]",
-      )}
-    >
-      <a
-        href="#works"
-        className="btn btn-primary absolute start-4 top-2 z-10 -translate-y-24 focus:translate-y-0"
-      >
-        {d.nav.skip}
-      </a>
-      <div className="wrap flex h-16 items-center justify-between gap-6">
-        <a
-          href="#hero"
-          onClick={() => setOpen(false)}
-          className="font-display text-base font-semibold sm:text-lg"
-        >
-          {pick(profile.name, locale)}
-        </a>
-
-        <nav aria-label={d.nav.menu} className="hidden items-center gap-8 text-base lg:flex">
-          {NAV_SECTIONS.map((id) => (
-            <a
-              key={id}
-              href={`#${id}`}
-              aria-current={active === id ? "true" : undefined}
-              className={cn(
-                "border-b-2 border-transparent py-1 transition-colors hover:text-firoozeh",
-                active === id && "border-firoozeh text-firoozeh",
-              )}
-            >
-              {d.nav.links[id]}
-            </a>
-          ))}
-        </nav>
-
-        <div className="flex items-center gap-2 sm:gap-5">
+    <header className="site-header" data-solid={scrolled || open} data-open={open}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
+      <a href="#main" className="btn btn-primary skip-link">{d.nav.skip}</a>
+      <div className="wrap header-inner">
+        <a href="#hero" onClick={() => setOpen(false)} aria-label={profile.name[locale]}><Monogram /></a>
+        <div className="settings">
+          <button type="button" className="theme-toggle" onClick={changeTheme}
+            aria-label={light ? d.nav.dark : d.nav.light}>
+            <Icon name={light ? "moon" : "sun"} size={21} />
+          </button>
           <LangToggle />
-          <a
-            href="#contact"
-            className="btn btn-primary !hidden !min-h-10 !px-5 !py-1 text-base lg:!inline-flex"
-          >
-            {d.nav.links.contact}
-          </a>
-          <button
-            type="button"
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            onClick={() => setOpen((v) => !v)}
-            className="min-h-11 px-2 text-base font-semibold lg:hidden"
-          >
-            {open ? d.nav.close : d.nav.menu}
+          <button ref={menuToggle} type="button" className="menu-toggle" aria-expanded={open}
+            aria-label={open ? d.nav.close : d.nav.menu} aria-controls="navigation" onClick={() => setOpen(!open)}>
+            <Icon name={open ? "close" : "menu"} />
           </button>
         </div>
+        <nav id="navigation" aria-label={d.nav.menu}>
+          {SECTION_IDS.map((id) => (
+            <a key={id} href={`#${id}`} aria-current={(selected ?? active) === id ? "location" : undefined}
+              onClick={() => { setSelected(id); setOpen(false); }}>{d.nav.links[id]}</a>
+          ))}
+        </nav>
       </div>
-
-      <nav id="mobile-menu" hidden={!open} aria-label={d.nav.menu} className="wrap pb-6 lg:hidden">
-        {[...NAV_SECTIONS, "contact" as const].map((id) => (
-          <a
-            key={id}
-            href={`#${id}`}
-            onClick={() => setOpen(false)}
-            className="block border-t border-wall-shade py-3.5 font-display text-lg font-semibold"
-          >
-            {d.nav.links[id]}
-          </a>
-        ))}
-      </nav>
+      {open && <div className="menu-backdrop" onClick={() => setOpen(false)} />}
     </header>
   );
 }

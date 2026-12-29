@@ -1,29 +1,47 @@
-"use client";
-
 import { useEffect } from "react";
 import { useStore, type SectionId } from "@/lib/store";
 
-/** Sets the active section in the store as each one crosses the viewport middle. */
+/** Follow the section just below the header, including short sections near the end. */
 export function useScrollSpy(ids: SectionId[]) {
   const setActive = useStore((s) => s.setActiveSection);
 
   useEffect(() => {
-    const els = ids
+    const sections = ids
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
-    if (!els.length) return;
+    if (!sections.length) return;
 
-    const obs = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActive(entry.target.id as SectionId);
-          }
+    const header = document.querySelector(".site-header");
+    let frame = 0;
+    function update() {
+      frame = 0;
+      const marker = (header?.getBoundingClientRect().bottom ?? 0) + window.innerHeight * .15;
+      const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      let current = sections[0];
+      if (atEnd) {
+        current = sections[sections.length - 1];
+      } else {
+        for (const section of sections) {
+          if (section.getBoundingClientRect().top > marker) break;
+          current = section;
         }
-      },
-      { rootMargin: "-45% 0px -45% 0px", threshold: 0 },
-    );
-    els.forEach((el) => obs.observe(el));
-    return () => obs.disconnect();
+      }
+      const id = current.id as SectionId;
+      if (useStore.getState().activeSection !== id) setActive(id);
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+    const observer = new ResizeObserver(schedule);
+    sections.forEach(section => observer.observe(section));
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    update();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      cancelAnimationFrame(frame);
+    };
   }, [ids, setActive]);
 }

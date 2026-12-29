@@ -165,7 +165,7 @@ function Slab({
         </group>
       </group>
 
-      {/* glazed firoozeh feet the slab is slotted into */}
+      {/* glazed burgundy feet the slab is slotted into */}
       {[-0.95, 0.95].map((x) => (
         <RoundedBox
           key={x}
@@ -177,7 +177,7 @@ function Slab({
           receiveShadow
         >
           <meshPhysicalMaterial
-            color="#075058"
+            color="#6B0A1E"
             roughness={0.22}
             clearcoat={1}
             clearcoatRoughness={0.08}
@@ -216,16 +216,9 @@ function Rig({ still, mirror }: { still: boolean; mirror: 1 | -1 }) {
     n.y = THREE.MathUtils.damp(n.y, a.y, 4, d);
 
     const view = 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
-    // On wide screens the canvas spans the whole hero, so no shadow is ever cut
-    // off at its edge, and the row is shifted into the part the text leaves free.
-    const wide = size.width >= 1024;
-    const room = wide ? 0.6 : 1;
-    const shift = wide ? -mirror * 0.2 * size.width : 0;
-    cam.setViewOffset(size.width, size.height, shift, 0, size.width, size.height);
-
     const distance = Math.max(
       3.5 / view,
-      6.3 / (view * ((size.width * room) / size.height)),
+      6.3 / (view * (size.width / size.height)),
     );
     // The front slab is nearest, so the row looks heavier on its side.
     const centre = mirror * -0.42;
@@ -329,7 +322,7 @@ class Boundary extends Component<
 }
 
 /**
- * The hero's one memorable object: the real samples, standing as slabs in
+ * The optional gallery shows the first samples standing as slabs in
  * daylight. Drawn on demand, so once it settles it uses no GPU time.
  */
 export default function Showroom({

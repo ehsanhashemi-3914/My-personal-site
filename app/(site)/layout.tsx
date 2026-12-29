@@ -13,7 +13,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
     <>
       <LocaleSync />
       <Nav />
-      <main>{children}</main>
+      <main id="main">{children}</main>
       <Footer />
       <WorkDialog />
     </>

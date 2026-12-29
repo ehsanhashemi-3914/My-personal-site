@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
+import Image from "next/image";
+import { Icon } from "@/components/ui/Icon";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -11,9 +13,9 @@ import { socials } from "@/content/socials";
 import { profile } from "@/content/profile";
 
 const schema = z.object({
-  name: z.string().trim().min(2),
-  email: z.string().trim().email(),
-  message: z.string().trim().min(10),
+  name: z.string().trim().min(2).max(120),
+  email: z.string().trim().email().max(200),
+  message: z.string().trim().min(10).max(5000),
   /** Honeypot — hidden from people, irresistible to bots. */
   company: z.string().max(0).optional(),
 });
@@ -25,21 +27,35 @@ export function Contact() {
   const { d, locale } = useDict();
   const inquiry = useStore((s) => s.inquiry);
   const [status, setStatus] = useState<Status>("idle");
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setCopied(true);
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setCopied(false), 2500);
+    } catch {
+      const email = document.getElementById("contact-email");
+      if (email) window.getSelection()?.selectAllChildren(email);
+    }
+  }
   const {
     register,
     handleSubmit,
     reset,
     setValue,
-    setFocus,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({ resolver: zodResolver(schema) });
 
-  // Arriving from "Request a similar site": start the message for them.
+  // Arriving from "Request a similar project": start the message for them.
   useEffect(() => {
     if (!inquiry) return;
     setValue("message", d.contact.inquiry(pick(inquiry.title, locale).trim()));
     setStatus("idle");
-    setFocus("name");
+    document.getElementById("name")?.focus({ preventScroll: true });
     // Only when a sample is chosen; switching language must not erase a draft.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [inquiry]);
@@ -83,26 +99,39 @@ export function Contact() {
     );
 
   return (
-    <section id="contact" className="section bg-deep text-[#dbe6e5]">
-      <div className="wrap grid gap-14 lg:grid-cols-[1fr_minmax(0,34rem)] lg:gap-24">
-        <div className="on-deep">
-          <h2 className="text-white">{d.contact.title}</h2>
-          <p className="mt-4 max-w-md text-lg text-[#b9cac9]">{d.contact.lead}</p>
+    <section id="contact" className="section">
+      <div className="wrap contact-layout">
+        <div className="contact-intro">
+          <div className="contact-profile">
+            <Image src={profile.portrait} alt={profile.name[locale]} width={92} height={92} />
+            <div>
+              <strong>{profile.name[locale]}</strong>
+              <p>{profile.role[locale]}</p>
+            </div>
+          </div>
+          <h2 className="contact-title">{d.contact.title}</h2>
+          <p className="lead">{d.contact.lead}</p>
 
-          <ul className="mt-10 max-w-md">
+          <ul className="contact-list">
             {socials.map((s) => (
               <li key={s.id}>
+                {s.id === "email" && (
+                  <button type="button" className="copy-email" title={d.contact.copy} onClick={copyEmail}>
+                    <Icon name={copied ? "check" : "copy"} size={17} />
+                    <span className="sr-only" aria-live="polite">{copied ? d.contact.copied : d.contact.copy}</span>
+                  </button>
+                )}
                 <a
                   href={s.url}
                   target={s.url.startsWith("http") ? "_blank" : undefined}
                   rel="noopener noreferrer"
-                  className="group flex min-h-14 items-center gap-4 border-t border-white/15 py-2"
+                  className="group flex min-h-14 items-center gap-3 py-2"
                 >
-                  <span className="text-xl text-firoozeh-pale">
+                  <span className="text-xl">
                     <SocialIcon id={s.id} />
                   </span>
                   <span className="sr-only">{s.label}</span>
-                  <bdi dir="ltr" className="break-all underline-offset-4 group-hover:underline">
+                  <bdi id={s.id === "email" ? "contact-email" : undefined} dir="ltr" className="break-all underline-offset-4 group-hover:underline">
                     {s.handle}
                   </bdi>
                 </a>
@@ -118,27 +147,29 @@ export function Contact() {
                   ? "رزومه-سید-احسان-هاشمی.pdf"
                   : "Seyed-Ehsan-Hashemi-Resume.pdf"
               }
-              className="btn btn-plain mt-8"
+              className="resume-link"
             >
-              {d.contact.resume}
+              <Icon name="download" size={17} /> {d.contact.resume}
             </a>
           )}
         </div>
 
         <form
+          id="project-request"
           onSubmit={handleSubmit(onSubmit)}
           noValidate
-          className="stone space-y-5 p-6 text-graphite sm:p-9"
+          className="contact-form space-y-5"
         >
           <div>
             <label htmlFor="name" className="mb-1.5 block font-semibold">{d.contact.name}</label>
-            <input id="name" autoComplete="name" className="field" {...bad("name")} {...register("name")} />
+            <input maxLength={120} id="name" autoComplete="name" className="field" {...bad("name")} {...register("name")} />
             {errorText("name")}
           </div>
           <div>
             <label htmlFor="email" className="mb-1.5 block font-semibold">{d.contact.email}</label>
             <input
               id="email"
+              maxLength={200}
               type="email"
               dir="ltr"
               autoComplete="email"
@@ -152,7 +183,8 @@ export function Contact() {
             <label htmlFor="message" className="mb-1.5 block font-semibold">{d.contact.message}</label>
             <textarea
               id="message"
-              rows={6}
+              rows={5}
+              maxLength={5000}
               className="field resize-y"
               {...bad("message")}
               {...register("message")}
@@ -166,11 +198,11 @@ export function Contact() {
           </div>
 
           <button type="submit" disabled={isSubmitting} className="btn btn-primary w-full">
-            {isSubmitting ? d.contact.sending : d.contact.send}
+            {isSubmitting ? d.contact.sending : d.contact.send} <Icon name="arrow" size={18} />
           </button>
 
-          <p aria-live="polite" className="min-h-7 font-semibold">
-            {status === "sent" && <span className="text-firoozeh">{d.contact.sent}</span>}
+          <p aria-live="polite" className="form-status font-semibold">
+            {status === "sent" && <span className="sent">{d.contact.sent}</span>}
             {status === "error" && <span className="text-danger">{d.contact.failed}</span>}
             {status === "rate_limited" && <span className="text-danger">{d.contact.tooMany}</span>}
             {status === "unconfigured" && (

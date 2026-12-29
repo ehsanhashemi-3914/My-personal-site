@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Noto_Kufi_Arabic, Vazirmatn } from "next/font/google";
+import { Archivo, Vazirmatn } from "next/font/google";
 import "./globals.css";
 import { profile } from "@/content/profile";
 import { socials } from "@/content/socials";
@@ -13,43 +13,34 @@ const latin = Archivo({
   display: "swap",
 });
 
-/** Persian headings: an upright, architectural Kufi. */
-const persianDisplay = Noto_Kufi_Arabic({
-  subsets: ["arabic"],
-  variable: "--font-fa-display",
-  display: "swap",
-});
-
-/** Persian running text: drawn for reading at small sizes. */
+/** Variable weight for both the Persian display type and running text. */
 const persianText = Vazirmatn({
-  subsets: ["arabic", "latin"],
+  subsets: ["arabic"],
   variable: "--font-fa-text",
   display: "swap",
 });
 
-/**
- * The server always renders English. If the visitor chose Persian last time,
- * hide the page until React has swapped the language, so English never flashes.
- * globals.css reveals it after 1.5s regardless, in case scripts fail.
- */
-const localeBoot = `try{if(localStorage.getItem("site-locale")==="fa"&&location.pathname==="/"){var h=document.documentElement;h.lang="fa";h.dir="rtl";h.setAttribute("data-locale","fa");h.setAttribute("data-pending","")}}catch(e){}`;
+// Apply saved preferences before paint. The local editor always uses Persian.
+const localeBoot = `try{if(location.pathname==="/"){var h=document.documentElement;if(localStorage.getItem("site-theme")==="light")h.dataset.theme="light";if(localStorage.getItem("site-locale")==="en")h.setAttribute("data-pending","")}}catch(e){}`;
 
-const title = `${profile.name.en} — ${profile.role.en}`;
+const title = `${profile.name.fa} | ${profile.role.fa}`;
 const description =
-  "Full-stack developer building complete web products — from the backend that runs them to the interface people feel. Portfolio, work samples and contact.";
+  "سید احسان هاشمی، وایب‌کودر در مشهد. با کمک هوش مصنوعی بازی، اپلیکیشن، سایت و ابزارهای سفارشی می‌سازم. نمونه‌کارها را ببینید و از ایده‌تان بگویید.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: title, template: `%s — ${profile.name.en}` },
   description,
   keywords: [
-    "full-stack developer",
-    "frontend developer",
-    "backend developer",
-    "Next.js",
-    "React",
+    "وایب‌کدینگ",
+    "ساخت بازی با هوش مصنوعی",
+    "ساخت اپلیکیشن",
+    "طراحی سایت",
+    "Vibe coding",
+    "AI-assisted development",
     "Mashhad",
     profile.name.en,
+    profile.name.fa,
   ],
   authors: [{ name: profile.name.en }],
   creator: profile.name.en,
@@ -60,8 +51,8 @@ export const metadata: Metadata = {
     type: "website",
     url: siteUrl,
     siteName: profile.name.en,
-    locale: "en_US",
-    alternateLocale: "fa_IR",
+    locale: "fa_IR",
+    alternateLocale: "en_US",
   },
   twitter: { card: "summary_large_image", title, description },
 };
@@ -83,8 +74,8 @@ const personJsonLd = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#dde2e1",
-  colorScheme: "light",
+  themeColor: "#000000",
+  colorScheme: "dark light",
 };
 
 export default function RootLayout({
@@ -92,10 +83,10 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
-      lang="en"
-      dir="ltr"
-      data-locale="en"
-      className={`${latin.variable} ${persianDisplay.variable} ${persianText.variable}`}
+      lang="fa"
+      dir="rtl"
+      data-locale="fa"
+      className={`${latin.variable} ${persianText.variable}`}
       suppressHydrationWarning
     >
       <body>

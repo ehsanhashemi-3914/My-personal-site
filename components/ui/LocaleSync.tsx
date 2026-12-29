@@ -1,36 +1,32 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { useStore, type Locale } from "@/lib/store";
+import { useEffect, useState } from "react";
+import { useStore } from "@/lib/store";
 import { dirFor } from "@/lib/i18n/useDict";
+import { profile } from "@/content/profile";
 
-const KEY = "site-locale";
-
-/** Persists the locale and reflects it onto <html lang/dir/data-locale>. */
 export function LocaleSync() {
   const locale = useStore((s) => s.locale);
   const setLocale = useStore((s) => s.setLocale);
-  const synced = useRef(false);
+  const [ready, setReady] = useState(false);
 
-  // Read the stored preference once, after mount (keeps SSR === first client render).
   useEffect(() => {
-    const stored = localStorage.getItem(KEY) as Locale | null;
-    if (stored === "en" || stored === "fa") setLocale(stored);
+    try {
+      if (localStorage.getItem("site-locale") === "en") setLocale("en");
+    } catch { /* Private browsing can block storage. */ }
+    setReady(true);
   }, [setLocale]);
 
   useEffect(() => {
+    if (!ready) return;
     const html = document.documentElement;
     html.lang = locale;
     html.dir = dirFor(locale);
-    html.setAttribute("data-locale", locale);
-    // layout.tsx hides the page while a stored Persian preference is pending.
-    // Only reveal it once the language on screen matches the stored one.
-    const first = !synced.current;
-    synced.current = true;
-    if (first && localStorage.getItem(KEY) === "fa" && locale !== "fa") return;
+    html.dataset.locale = locale;
+    document.title = profile.name[locale] + " | " + profile.role[locale];
     html.removeAttribute("data-pending");
-    localStorage.setItem(KEY, locale);
-  }, [locale]);
+    try { localStorage.setItem("site-locale", locale); } catch { /* Session only. */ }
+  }, [locale, ready]);
 
   return null;
 }
