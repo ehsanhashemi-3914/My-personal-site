@@ -1,7 +1,7 @@
 import { promises as fs } from "fs";
 import path from "path";
 import { z } from "zod";
-import type { Work } from "@/content/works";
+import { workCategories, type Work } from "@/content/works";
 
 /**
  * Reads and writes content/works.json — the source of truth for work samples.
@@ -13,8 +13,13 @@ import type { Work } from "@/content/works";
 const DATA_FILE = path.join(process.cwd(), "content", "works.json");
 
 const localised = z.object({ en: z.string(), fa: z.string() });
+const image = z.string().regex(/^\/works\/[a-z0-9_/-]+\.(?:png|webp|jpe?g)$/i);
 
 export const workSchema = z.object({
+  category: z.enum(workCategories).optional(),
+  video: z.string().regex(/^\/works\/[a-z0-9_/-]+\.mp4$/i).optional(),
+  poster: image.optional(),
+  gallery: z.array(z.object({ src: image, alt: localised })).optional(),
   slug: z
     .string()
     .trim()
