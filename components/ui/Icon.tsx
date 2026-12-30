@@ -1,4 +1,5 @@
 const paths = {
+  play: "M7 4 20 12 7 20Z",
   arrow: "M5 19 19 5M6 5h13v13",
   down: "M12 3v18m-7-7 7 7 7-7",
   up: "M12 21V3m-7 7 7-7 7 7",

@@ -1,11 +1,51 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { digits } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 import { useDict } from "@/lib/i18n/useDict";
+
+import type { Work } from "@/content/works";
+
+function ProjectMedia({ work }: { work: Work }) {
+  const { d, locale } = useDict();
+  const [selected, setSelected] = useState(0);
+  const slides = [
+    { src: work.poster ?? work.thumbnail, alt: work.video
+      ? (work.category === "game" ? d.works.trailer : d.works.play)
+      : d.works.media },
+    ...(work.gallery ?? []).map(image => ({ src: image.src, alt: image.alt[locale] })),
+  ];
+  const slide = slides[selected];
+  return (
+    <div className="project-media">
+      {selected === 0 && work.video ? (
+        <video className="project-player" playsInline controls preload="none" dir="ltr"
+          src={work.video} poster={work.poster ?? work.thumbnail} aria-label={work.title[locale]}>
+          {work.slug === "create" && <track kind="captions" src="/works/media/create.vtt" srcLang="en" label="English" />}
+        </video>
+      ) : slide.src && (
+        <span className="work-image project-slide">
+          <Image src={slide.src} alt={selected ? slide.alt : work.title[locale]}
+            fill sizes="(max-width: 760px) 90vw, 680px" className="object-contain" />
+        </span>
+      )}
+      {slides.length > 1 && (
+        <div className="preview-strip" role="group" aria-label={d.works.media}>
+          {slides.map(({src, alt}, i) => src && (
+            <button type="button" key={src} aria-label={alt} title={alt}
+              aria-pressed={i === selected} onClick={() => setSelected(i)}>
+              <Image src={src} fill alt="" sizes="96px" />
+              {i === 0 && work.video && <Icon name="play" size={18} />}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 /** The native dialog manages keyboard focus, escape and focus restoration. */
 export function WorkDialog() {
@@ -43,13 +83,14 @@ export function WorkDialog() {
           </div>
           <div className="dialog-body">
             <div className="dialog-overview">
-              {work.thumbnail && (
-                <span className="work-image aspect-[3/2]">
-                  <Image src={work.thumbnail} alt={work.title[locale]} fill
-                    sizes="(max-width: 760px) 90vw, 680px" className="object-contain" />
-                </span>
-              )}
+              {(work.thumbnail || work.video) && <ProjectMedia key={work.slug} work={work} />}
               <div className="flex flex-col gap-4">
+                {work.category && work.category !== "web" && (
+                  <div>
+                    <p className="project-category">{d.works.filters[work.category]}</p>
+                    <p className="mt-2">{work.summary[locale]}</p>
+                  </div>
+                )}
                 {work.price[locale] && (
                   <div className="mb-2">
                     <p className="text-base text-slate">{d.works.price}</p>

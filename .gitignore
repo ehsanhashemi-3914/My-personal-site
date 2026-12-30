@@ -37,5 +37,9 @@ next-env.d.ts
 # Private photo references (only optimized portraits belong in public)
 /my_picture/
 
-# Locally supplied commercial webfonts
-/public/fonts/pinar/
+# Track only the web fonts used by the portfolio
+/public/fonts/pinar/*
+!/public/fonts/pinar/regular.woff2
+!/public/fonts/pinar/bold.woff2
+!/public/fonts/pinar/extrabold.woff2
+/.next-test-local/

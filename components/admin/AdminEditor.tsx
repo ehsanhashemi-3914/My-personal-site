@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import type { Work } from "@/content/works";
+import { workCategories, type Work, type WorkCategory } from "@/content/works";
 
 type SaveState = "idle" | "saving" | "saved" | "error";
 
@@ -267,6 +267,15 @@ export function AdminEditor({ initialWorks }: { initialWorks: Work[] }) {
               </div>
             </div>
 
+            <label className={label}>
+              دسته‌بندی
+              <select className={`${field} mt-2`} value={current.category ?? "web"}
+                onChange={event => patch({ category: event.target.value as WorkCategory })}>
+                {workCategories.map(id => <option key={id} value={id}>
+                  {{ web: "سایت", game: "بازی", video: "تدوین ویدیو", development: "در حال ساخت" }[id]}
+                </option>)}
+              </select>
+            </label>
             <Pair
               label="عنوان"
               value={current.title}

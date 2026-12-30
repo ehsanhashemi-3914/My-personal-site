@@ -14,7 +14,15 @@ import data from "./works.json";
  * Leaving `thumbnail` out is fine — the card falls back to a gradient built
  * from `accent`, so the layout never breaks.
  */
+export const workCategories = ["web", "game", "video", "development"] as const;
+export type WorkCategory = typeof workCategories[number];
+
 export interface Work {
+  /** Older entries in the editor are websites. */
+  category?: WorkCategory;
+  video?: string;
+  poster?: string;
+  gallery?: { src: string; alt: { en: string; fa: string } }[];
   slug: string;
   title: { en: string; fa: string };
   year: string;
