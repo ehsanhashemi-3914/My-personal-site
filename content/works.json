@@ -1,5 +1,192 @@
 [
   {
+    "slug": "engaroo",
+    "category": "development",
+    "title": {
+      "fa": "اِنگارو",
+      "en": "Engaroo"
+    },
+    "year": "1405",
+    "summary": {
+      "fa": "از ثبت ایده تا سفارش دمو",
+      "en": "From a brief to a custom demo"
+    },
+    "description": {
+      "fa": "در اِنگارو، کاربر نوع پروژه را انتخاب می‌کند و ایده‌اش را با چند پاسخ کوتاه توضیح می‌دهد. هم‌زمان پیش‌طرحی از ایده شکل می‌گیرد. در نسخهٔ آزمایشی می‌شود نمونه‌های بازار را دید و برای ساخت سایت، اپ، بازی یا ویدیو سفارش ثبت کرد.",
+      "en": "Engaroo is a work in progress. A guided brief turns answers into a live sketch. The prototype lets people browse examples and request a website, app, game or video."
+    },
+    "price": {
+      "fa": "",
+      "en": ""
+    },
+    "tags": [
+      "Android",
+      "Web",
+      "AI"
+    ],
+    "thumbnail": "/works/media/engaroo.webp",
+    "gallery": [
+      {
+        "src": "/works/media/engaroo-home.webp",
+        "alt": {
+          "fa": "صفحهٔ شروع انگارو",
+          "en": "Engaroo home"
+        }
+      },
+      {
+        "src": "/works/media/engaroo-idea.webp",
+        "alt": {
+          "fa": "انتخاب نوع پروژه",
+          "en": "Project type selection"
+        }
+      },
+      {
+        "src": "/works/media/engaroo-about.webp",
+        "alt": {
+          "fa": "دربارهٔ انگارو و استودیوی سازنده",
+          "en": "About Engaroo and its studio"
+        }
+      }
+    ],
+    "accent": [
+      "#6b0a1e",
+      "#db1f3c"
+    ]
+  },
+  {
+    "slug": "haft-khan",
+    "category": "game",
+    "title": {
+      "fa": "هفت‌خان رستم",
+      "en": "The Seven Labours of Rostam"
+    },
+    "year": "1405",
+    "summary": {
+      "fa": "ماجراجویی دوبعدی در شاهنامه",
+      "en": "A 2D Shahnameh adventure"
+    },
+    "description": {
+      "fa": "در خان اول، رستم و رخش از دشت می‌گذرند و با دیوها و شیر شب روبه‌رو می‌شوند. برای روایت این بخش از شاهنامه، نقشهٔ منزل‌ها و صحنه‌های نبرد را با الهام از نگارگری ایرانی طراحی کردم.",
+      "en": "Rostam and Rakhsh cross the plains, fight demons and face the lion at night. Persian miniature painting inspired the map and combat scenes in this first chapter of the Shahnameh adventure."
+    },
+    "price": {
+      "fa": "",
+      "en": ""
+    },
+    "tags": [
+      "Unity",
+      "Android",
+      "2D"
+    ],
+    "thumbnail": "/works/media/haft-khan-cover.webp",
+    "video": "/works/media/haft-khan.mp4",
+    "poster": "/works/media/haft-khan.webp",
+    "gallery": [
+      {
+        "src": "/works/media/haft-map.webp",
+        "alt": {
+          "fa": "نقشهٔ منزل‌های خان اول",
+          "en": "First chapter map"
+        }
+      },
+      {
+        "src": "/works/media/haft-demon.webp",
+        "alt": {
+          "fa": "نبرد رستم با دیو",
+          "en": "Rostam fighting a demon"
+        }
+      },
+      {
+        "src": "/works/media/haft-ride.webp",
+        "alt": {
+          "fa": "رستم سوار بر رخش",
+          "en": "Rostam riding Rakhsh"
+        }
+      },
+      {
+        "src": "/works/media/haft-lion.webp",
+        "alt": {
+          "fa": "نبرد شبانه با شیر",
+          "en": "Lion battle at night"
+        }
+      }
+    ],
+    "accent": [
+      "#6b0a1e",
+      "#db1f3c"
+    ]
+  },
+  {
+    "slug": "kythra-driver",
+    "category": "game",
+    "title": {
+      "fa": "کیترا درایور",
+      "en": "Kythra Driver"
+    },
+    "year": "1405",
+    "summary": {
+      "fa": "رانندگی سه‌بعدی در شهر",
+      "en": "3D city driving"
+    },
+    "description": {
+      "fa": "در کیترا درایور، بازیکن از گاراژ ماشینش را انتخاب می‌کند و برای انجام مأموریت‌ها وارد شهر می‌شود. در گالری، دو نمای واقعی از بازی روی گوشی و طرح راننده‌ها و ماشین‌هایشان را می‌بینید.",
+      "en": "Choose a car in the garage and take on missions around the city. The gallery pairs two in-game mobile screenshots with character and vehicle artwork."
+    },
+    "price": {
+      "fa": "",
+      "en": ""
+    },
+    "tags": [
+      "Kythra Studios",
+      "Unity",
+      "Android"
+    ],
+    "thumbnail": "/works/media/kythra-cover.webp",
+    "video": "/works/media/kythra-driver.mp4",
+    "poster": "/works/media/kythra-driver.webp",
+    "gallery": [
+      {
+        "src": "/works/media/kythra-drive.webp",
+        "alt": {
+          "fa": "رانندگی در شهر روی موبایل",
+          "en": "City gameplay on mobile"
+        }
+      },
+      {
+        "src": "/works/media/kythra-garage.webp",
+        "alt": {
+          "fa": "گاراژ بازی",
+          "en": "In-game garage"
+        }
+      },
+      {
+        "src": "/works/media/kythra-phantom.webp",
+        "alt": {
+          "fa": "طرح فانتوم و راننده",
+          "en": "Phantom and driver artwork"
+        }
+      },
+      {
+        "src": "/works/media/kythra-volt.webp",
+        "alt": {
+          "fa": "طرح ولت و راننده",
+          "en": "Volt and driver artwork"
+        }
+      },
+      {
+        "src": "/works/media/kythra-heritage.webp",
+        "alt": {
+          "fa": "طرح هریتیج و راننده",
+          "en": "Heritage and driver artwork"
+        }
+      }
+    ],
+    "accent": [
+      "#6b0a1e",
+      "#db1f3c"
+    ]
+  },
+  {
     "slug": "school",
     "title": {
       "en": "Honar-e Farda Art School",
@@ -24,6 +211,102 @@
     "accent": [
       "#6ee7d8",
       "#8b7cf6"
+    ]
+  },
+  {
+    "slug": "create",
+    "category": "video",
+    "title": {
+      "fa": "جرئت شروع",
+      "en": "Start Creating"
+    },
+    "year": "1405",
+    "summary": {
+      "fa": "تایپوگرافی متحرک فارسی",
+      "en": "Persian kinetic typography"
+    },
+    "description": {
+      "fa": "بازطراحی یک ویدیوی انگیزشی با پرتره‌های من، تایپوگرافی فارسی و رنگ‌های برند شخصی‌ام. موسیقی، نریشن و بخش‌هایی از تصویر از ویدیوی مرجع @mahdiedits_ هستند.",
+      "en": "A re-edit with my portraits, Persian kinetic type and personal color palette. The music, narration and portions of the footage come from the reference video by @mahdiedits_."
+    },
+    "price": {
+      "fa": "",
+      "en": ""
+    },
+    "tags": [
+      "EH",
+      "Motion"
+    ],
+    "thumbnail": "/works/media/create.webp",
+    "video": "/works/media/create.mp4",
+    "poster": "/works/media/create.webp",
+    "accent": [
+      "#6b0a1e",
+      "#db1f3c"
+    ]
+  },
+  {
+    "slug": "portfolio",
+    "category": "video",
+    "title": {
+      "fa": "از طرح تا سایت",
+      "en": "From Sketch to Site"
+    },
+    "year": "1405",
+    "summary": {
+      "fa": "ریلز معرفی طراحی سایت",
+      "en": "Vertical portfolio reel"
+    },
+    "description": {
+      "fa": "یک طرح ساده روی صفحهٔ لپ‌تاپ به نمای واقعی سایت تبدیل می‌شود. حرکت ماژیک و نوشته‌های فارسی، مسیر طرح اولیه تا نسخهٔ موبایل و دسکتاپ را نشان می‌دهند.",
+      "en": "Marker strokes and Persian type lead from a rough sketch to the finished desktop and mobile layouts of my portfolio."
+    },
+    "price": {
+      "fa": "",
+      "en": ""
+    },
+    "tags": [
+      "EH",
+      "Reels"
+    ],
+    "thumbnail": "/works/media/portfolio-cover.webp",
+    "video": "/works/media/portfolio.mp4",
+    "poster": "/works/media/portfolio.webp",
+    "accent": [
+      "#6b0a1e",
+      "#db1f3c"
+    ]
+  },
+  {
+    "slug": "eh-motion",
+    "category": "video",
+    "title": {
+      "fa": "موشن لوگوی EH",
+      "en": "EH Logo Animation"
+    },
+    "year": "1405",
+    "summary": {
+      "fa": "پایان‌بندی ویدیوهای شخصی",
+      "en": "Personal video outro"
+    },
+    "description": {
+      "fa": "پایان‌بندی کوتاه ویدیوهایم با حرکت نقطهٔ قرمز و شکل‌گیری حروف EH روی زمینهٔ زرشکی و مشکی.",
+      "en": "A short closing animation in which a red dot traces the EH initials on a black and burgundy background."
+    },
+    "price": {
+      "fa": "",
+      "en": ""
+    },
+    "tags": [
+      "EH",
+      "Logo Motion"
+    ],
+    "thumbnail": "/works/media/eh-motion.webp",
+    "video": "/works/media/eh-motion.mp4",
+    "poster": "/works/media/eh-motion.webp",
+    "accent": [
+      "#6b0a1e",
+      "#db1f3c"
     ]
   },
   {
